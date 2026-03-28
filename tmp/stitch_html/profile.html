@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(53, 53, 52, 0.6);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#131313] fixed top-0 w-full z-50">
+<div class="flex justify-between items-center w-full px-6 h-16 bg-[#1c1c1c]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#ffb4aa]" data-icon="security">security</span>
+<span class="text-xl font-black text-[#ffb4aa] tracking-widest uppercase font-['Inter']">GUARDIAN</span>
+</div>
+<div class="h-10 w-10 rounded-full overflow-hidden border-2 border-primary-container">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="Close up portrait of a confident young woman with soft natural lighting and a minimalist dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHEYiqReUhDi11tJYkKVqWE7NC79bjYvb79AOk_zWqUAJX7Ut1D29FLlBSvkI1KO8bOTHBleNHUUB-yUUCNtiAHREwP9gMFvqkFYdZ94mK698q0H32co9cGr1JrzvWHx5ahFIX_mjgGbIzwF7i8Y4nR-8IloXGcM7Hvx5csCpEzbaZh6xFjFjZtV0PifZXxRkUDuGxSYRerB4d5gV3EFLEWnJwY6noPrtnSoYXQ3O7V_BjWt1zD2mV9g2IIcSN4CEZN6XVSWJc_fYs"/>
+</div>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-2xl mx-auto space-y-8">
+<!-- Profile Header Section -->
+<section class="flex flex-col items-center text-center space-y-4">
+<div class="relative group">
+<div class="h-32 w-32 rounded-full overflow-hidden border-4 border-primary/20 p-1">
+<img alt="User Avatar" class="w-full h-full object-cover rounded-full" data-alt="Professional headshot of a woman with a serene expression, high-end editorial lighting, dark atmospheric studio setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXuwMIuhJYTCl0P9i0SI-jmNcfh_BhgWf-wCd8sZhqqRM2-9SudCHB3keIonqKPu_k1J_NLG20JBDei-5a0JYpbvoEOp0hsm3eTyt5oWKUvOd7nbXVAVEsfc78unX1n94d5EqUGGa6fUacO8NuKOLqqi1Y_lkP5vGLFRVgBGgK4p0gwLdKESesur9OO97m0lmqQQlN1fpiYJpC2UU8nl_C7Sp7el5G6cxMpuXMO7C9PE88cr4iOOMHbupyy5zmI1PO53AL-ckWZRFF"/>
+</div>
+<button class="absolute bottom-0 right-0 bg-primary-container text-on-primary-container p-2 rounded-full shadow-lg hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+</div>
+<div>
+<h1 class="text-3xl font-bold tracking-tight text-on-surface">Elena Rodriguez</h1>
+<p class="text-on-surface-variant font-medium opacity-80 mt-1">Personal Profile</p>
+</div>
+</section>
+<!-- Identity & Contact (Asymmetric Layout) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-surface-container-low p-6 rounded-3xl space-y-1">
+<span class="text-[10px] uppercase tracking-[0.2em] text-primary font-bold">Primary Phone</span>
+<p class="text-lg font-semibold text-on-surface">+1 (555) 012-3456</p>
+</div>
+<div class="bg-surface-container-low p-6 rounded-3xl space-y-1">
+<span class="text-[10px] uppercase tracking-[0.2em] text-tertiary font-bold">Identity Email</span>
+<p class="text-lg font-semibold text-on-surface">elena.r@guardian.io</p>
+</div>
+</div>
+<!-- Emergency Contacts Management (Bento Style) -->
+<section class="space-y-4">
+<div class="flex justify-between items-end">
+<h2 class="text-xl font-bold tracking-tight px-2">Emergency Contacts</h2>
+<button class="flex items-center gap-2 text-primary-container font-bold text-sm hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined text-lg" data-icon="add_circle">add_circle</span>
+                    ADD NEW
+                </button>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<!-- Contact Card 1 -->
+<div class="flex items-center justify-between p-5 bg-surface-container-high rounded-3xl border-l-4 border-primary-container">
+<div class="flex items-center gap-4">
+<div class="h-12 w-12 rounded-2xl bg-primary-container/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container" data-icon="family_history">family_history</span>
+</div>
+<div>
+<h3 class="font-bold text-on-surface">Sofia Rodriguez</h3>
+<p class="text-xs text-on-surface-variant uppercase tracking-wider">Mother • Trusted</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="call">call</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Contact Card 2 -->
+<div class="flex items-center justify-between p-5 bg-surface-container-high rounded-3xl border-l-4 border-secondary-container">
+<div class="flex items-center gap-4">
+<div class="h-12 w-12 rounded-2xl bg-secondary-container/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary-container" data-icon="person">person</span>
+</div>
+<div>
+<h3 class="font-bold text-on-surface">Marcus Chen</h3>
+<p class="text-xs text-on-surface-variant uppercase tracking-wider">Partner • Notified</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="call">call</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Settings Clusters -->
+<div class="space-y-6">
+<!-- Safety Cluster -->
+<div class="bg-surface-container-lowest rounded-[2rem] overflow-hidden">
+<div class="p-4 border-b border-white/5">
+<h2 class="text-xs font-black tracking-[0.3em] text-on-surface-variant/50 uppercase px-2">Safety Architecture</h2>
+</div>
+<div class="divide-y divide-white/5">
+<button class="w-full flex items-center justify-between p-5 hover:bg-surface-container transition-colors group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="verified_user">verified_user</span>
+<span class="font-semibold text-on-surface">S.O.S Trigger Protocols</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-5 hover:bg-surface-container transition-colors group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="location_on">location_on</span>
+<span class="font-semibold text-on-surface">Stealth Tracking Radius</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- App Cluster -->
+<div class="bg-surface-container-lowest rounded-[2rem] overflow-hidden">
+<div class="p-4 border-b border-white/5">
+<h2 class="text-xs font-black tracking-[0.3em] text-on-surface-variant/50 uppercase px-2">Application Core</h2>
+</div>
+<div class="divide-y divide-white/5">
+<button class="w-full flex items-center justify-between p-5 hover:bg-surface-container transition-colors group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary" data-icon="notifications">notifications</span>
+<span class="font-semibold text-on-surface">Notification Composures</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full flex items-center justify-between p-5 hover:bg-surface-container transition-colors group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary" data-icon="tune">tune</span>
+<span class="font-semibold text-on-surface">Device Integration (BLE)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Danger Zone -->
+<div class="pt-4">
+<button class="w-full py-5 rounded-3xl bg-error-container/10 border border-error/20 text-error font-bold flex items-center justify-center gap-2 hover:bg-error-container/20 transition-colors">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+                Sign Out System
+            </button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.4)] rounded-t-3xl">
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="home_pin">home_pin</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Alerts</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#ff5545] text-white rounded-2xl px-6 py-2 scale-110 shadow-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Settings</span>
+</a>
+</nav>
+</body></html>

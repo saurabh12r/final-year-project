@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#131313] text-[#ffb4aa] fixed top-0 w-full z-50">
+<div class="flex justify-between items-center w-full px-6 h-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#ffb4aa]" data-icon="security">security</span>
+<h1 class="font-['Inter'] font-bold tracking-tighter text-sm uppercase">GUARDIAN</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant/30">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="Portrait of a professional young woman with a calm expression, soft studio lighting, high-end editorial photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5wnTNApIXVJiCij85Q4i4EixNPL2gzIluPoDOnhd-uFjWJ1j7fFTKUKLjcGRlqahMpp8Q7m-8MYflpxftMvlw7PM70kLAjWktPoFnFJkRvIuvKCMyDgDrSJTRgKsnoag5uuLT4oBhhg8zHIIJXPg-LaxZZ7xqKUl5j1Mke1P3N-hEGOsuFgdt6qHmUeVnSf1uPRsnp-VJMT78QkQmxBMdQDybJ5XeP3bIwhvVuZTw04JNKGSDSPPwahmpaCygQ9Iodoex3YbzT9Sa"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-2xl mx-auto">
+<!-- Page Title -->
+<div class="mb-10">
+<h2 class="text-4xl font-extrabold tracking-tight text-on-surface mb-2">Settings</h2>
+<p class="text-on-surface-variant text-sm font-medium uppercase tracking-widest">System Configuration &amp; Privacy</p>
+</div>
+<!-- System Transparency Section -->
+<section class="space-y-4 mb-12">
+<h3 class="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em] px-1">Permissions &amp; Connectivity</h3>
+<div class="grid grid-cols-1 gap-3">
+<!-- Location Toggle Card -->
+<div class="bg-surface-container-low rounded-2xl p-5 flex items-center justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="location_on" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div>
+<p class="text-on-surface font-semibold">Location Access</p>
+<p class="text-on-surface-variant text-xs">Set to 'Always' for emergency tracking</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-[10px] font-black text-primary uppercase tracking-tighter bg-primary/10 px-2 py-1 rounded">Always</span>
+<div class="w-12 h-6 bg-primary-container rounded-full relative p-1">
+<div class="w-4 h-4 bg-white rounded-full ml-auto"></div>
+</div>
+</div>
+</div>
+<!-- Notifications Toggle Card -->
+<div class="bg-surface-container-low rounded-2xl p-5 flex items-center justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="notifications" style="font-variation-settings: 'FILL' 1;">notifications</span>
+</div>
+<div>
+<p class="text-on-surface font-semibold">Smart Alerts</p>
+<p class="text-on-surface-variant text-xs">Critical safety notifications</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-[10px] font-black text-secondary uppercase tracking-tighter bg-secondary/10 px-2 py-1 rounded">On</span>
+<div class="w-12 h-6 bg-secondary-container rounded-full relative p-1">
+<div class="w-4 h-4 bg-white rounded-full ml-auto"></div>
+</div>
+</div>
+</div>
+<!-- BLE Connectivity Card -->
+<div class="bg-surface-container-low rounded-2xl p-5 flex items-center justify-between group hover:bg-surface-container transition-all">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-xl bg-tertiary-container/10 flex items-center justify-center text-tertiary-container">
+<span class="material-symbols-outlined" data-icon="bluetooth_connected">bluetooth_connected</span>
+</div>
+<div>
+<p class="text-on-surface font-semibold">Guardian Device</p>
+<p class="text-on-surface-variant text-xs">External SOS button hardware</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></div>
+<span class="text-[10px] font-black text-tertiary uppercase tracking-tighter">Connected</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Legal & Info Section -->
+<section class="space-y-4 mb-16">
+<h3 class="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em] px-1">Legal &amp; Resources</h3>
+<div class="bg-surface-container-low rounded-3xl overflow-hidden shadow-2xl shadow-black/20">
+<a class="flex items-center justify-between p-6 border-b border-outline-variant/10 hover:bg-surface-container-high transition-colors" href="#">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="description">description</span>
+<span class="font-medium">Privacy Policy</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-6 border-b border-outline-variant/10 hover:bg-surface-container-high transition-colors" href="#">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="gavel">gavel</span>
+<span class="font-medium">Terms of Service</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-6 hover:bg-surface-container-high transition-colors" href="#">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="help">help</span>
+<span class="font-medium">Support Center</span>
+</div>
+<span class="material-symbols-outlined text-outline" data-icon="chevron_right">chevron_right</span>
+</a>
+</div>
+</section>
+<!-- Logout Action -->
+<section class="mt-auto mb-12">
+<button class="w-full bg-error-container text-on-error-container py-5 rounded-2xl flex items-center justify-center gap-3 font-black tracking-widest text-sm hover:brightness-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+                LOGOUT
+            </button>
+<p class="text-center text-[10px] text-on-surface-variant/40 mt-6 uppercase tracking-[0.3em]">Guardian v2.4.1 (Stable Build)</p>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.4)] rounded-t-3xl">
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home_pin">home_pin</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="history">history</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Alerts</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#ff5545] text-white rounded-2xl px-6 py-2 scale-110" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Settings</span>
+</a>
+</nav>
+</body></html>

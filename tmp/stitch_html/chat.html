@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guardian SOS Group Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .glass-panel {
+        background: rgba(53, 53, 52, 0.6);
+        backdrop-filter: blur(20px);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body overflow-hidden h-screen flex flex-col">
+<!-- SOS Active Banner -->
+<div class="bg-primary-container text-on-primary-container px-6 py-3 flex justify-between items-center z-50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined animate-pulse" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<span class="font-headline font-black tracking-widest text-sm uppercase">SOS ACTIVE</span>
+</div>
+<div class="text-[10px] font-bold tracking-tighter bg-on-primary-container/10 px-2 py-1 rounded">
+            SIGNAL STRENGTH: HIGH
+        </div>
+</div>
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center w-full px-6 h-16 bg-[#131313] z-40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#ffb4aa]">security</span>
+<h1 class="font-['Inter'] font-bold tracking-tighter text-sm uppercase text-[#ffb4aa]">GUARDIAN</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right hidden sm:block">
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Group Chat</p>
+<p class="text-[11px] font-bold text-secondary">COORDINATING HELP</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary-container p-0.5">
+<img alt="User Profile" class="w-full h-full object-cover rounded-full" data-alt="close-up portrait of a young woman with a focused expression, soft studio lighting on dark background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCStgfiNkFglbIENKxSQX_hvEHtYrJHfTcjziNIoQTHiN5bf5e5Dw4fRE_pWAVLePZQK2Bril-nhHyfrL5o30E-9jROR0vDGfS_UDGOoasQfchkY5prsTVkeh_QSsN7j9sGFnR_6Xg6kSoeUyvEy3hnIisYBtJKF_m5HBUavad46IZICLxbJ79yDsdfk025p2hz-8XVJi3h2r9QxoZr9Nr8B1hqG1NpZUcScJ4zwFYTV0to0u7rvNJ8Fzjax90ThXqqBPy-UvQc5sNH"/>
+</div>
+</div>
+</header>
+<!-- Main Chat Canvas -->
+<main class="flex-1 overflow-y-auto px-6 py-8 space-y-8 bg-surface-container-lowest">
+<!-- System Timestamp Separation -->
+<div class="flex justify-center">
+<span class="text-[10px] uppercase tracking-[0.2em] text-on-surface-variant/50 font-bold px-4 py-1 bg-surface-container-low rounded-full">Today • 22:41</span>
+</div>
+<!-- Sender Message (Active Victim/Alerted User) -->
+<div class="flex flex-col items-end space-y-2 max-w-[85%] ml-auto">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase">Maya (You)</span>
+</div>
+<div class="bg-primary-container text-on-primary-container p-5 rounded-2xl rounded-tr-none shadow-xl">
+<p class="text-sm font-medium leading-relaxed">I'm near the East Gate entrance. Someone is following me and I feel unsafe. Help.</p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant/40">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">done_all</span>
+<span class="text-[9px] font-bold">22:42</span>
+</div>
+</div>
+<!-- Location Update Component (Asymmetric Layout) -->
+<div class="grid grid-cols-12 gap-4 my-6">
+<div class="col-span-11 bg-surface-container rounded-3xl p-4 flex items-center gap-4 border-l-4 border-tertiary">
+<div class="w-12 h-12 bg-tertiary-container/20 rounded-2xl flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div>
+<h4 class="text-xs font-bold text-on-surface tracking-tight">Location Live-Streaming</h4>
+<p class="text-[10px] text-on-surface-variant font-medium">Shared with 4 designated helpers and emergency services.</p>
+</div>
+</div>
+</div>
+<!-- Helper 1 Response -->
+<div class="flex flex-col items-start space-y-2 max-w-[85%]">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-5 h-5 rounded-full overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="portrait of a professional man with a calm expression, neutral lighting, urban background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr6nnFrrBOJ8tIZQdDeB_Z0ZOl63n9BlOX3oRo4Xg8xZxuP6DmWzyQB-Y9Tx6eWkLz8hA9I7gGYep4NwJiNbo85xCqFhYrwEZYpyLmocki8HoZqEPf7QpbyqrrfBkMgv4vpNxpUOqwkHFvTru2IzYbToeJX1FuFVKhccBgDN7jSYZwfUXnHaoUadsamVAq_76NkcuHJJ9ypdKVbmH6TjbOoaQfgaT6rArBjl9FwddeoWp0BK-krOXY0rGac-aAh-HOQBOMVjWKkaUg"/>
+</div>
+<span class="text-[10px] font-bold text-tertiary tracking-widest uppercase">Officer Davis</span>
+<span class="bg-tertiary-container/10 text-tertiary text-[8px] px-1.5 py-0.5 rounded font-black uppercase">Responder</span>
+</div>
+<div class="bg-surface-container-high text-on-surface p-5 rounded-2xl rounded-tl-none shadow-lg">
+<p class="text-sm font-medium leading-relaxed">Maya, I'm 2 minutes away in a marked vehicle. Stay on the line. I have your exact coordinates.</p>
+</div>
+<span class="text-[9px] font-bold text-on-surface-variant/40 ml-2">22:43</span>
+</div>
+<!-- Helper 2 Response -->
+<div class="flex flex-col items-start space-y-2 max-w-[85%]">
+<div class="flex items-center gap-2 mb-1">
+<div class="w-5 h-5 rounded-full overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="headshot of a serious woman looking directly at the camera, clean cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBo3t6rVsw5Kucf-oTqaP_nKHU8UOSHonU2hd_GAWJd5b1FfQMphhiDUNfCMusCeVaNMZBhyJJ0T2DOnCRkI60NTnpuEcf5CiM8it5ZB-r7Dh7U9QqlMFmNrny26AqrU2CaCwACHdk7Je9Hp8A-zaew0rh8YZ0ZrwAg2LkuouJfNXZ227hGP_vz1riPrkhrysp5CRaL55v9eUSyJ0B9BCbZ0R2gSXIcpaBmAFVElqeiaiMqyn_jPtuQBGhEWAk7t9JOH-Tyuc5kX-hm"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant tracking-widest uppercase">Sarah (Emergency Contact)</span>
+</div>
+<div class="bg-surface-container-high text-on-surface p-5 rounded-2xl rounded-tl-none shadow-lg">
+<p class="text-sm font-medium leading-relaxed">I'm watching your movement on the map, Maya. Just keep walking toward the lights. We are with you.</p>
+</div>
+<span class="text-[9px] font-bold text-on-surface-variant/40 ml-2">22:44</span>
+</div>
+<!-- Sender Quick Update -->
+<div class="flex flex-col items-end space-y-2 max-w-[85%] ml-auto">
+<div class="bg-primary text-on-primary p-5 rounded-2xl rounded-tr-none shadow-xl border-b-4 border-on-primary-container/20">
+<p class="text-sm font-bold leading-relaxed italic">"I can see the vehicle lights now. Thank you."</p>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant/40">
+<span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">done_all</span>
+<span class="text-[9px] font-bold">22:45</span>
+</div>
+</div>
+</main>
+<!-- Message Input Area -->
+<footer class="p-6 bg-surface-container-lowest border-t border-white/5 relative">
+<!-- Floating Active Status -->
+<div class="absolute -top-10 left-6 right-6">
+<div class="glass-panel rounded-full px-4 py-2 flex items-center justify-between shadow-2xl border border-white/10">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="text-[9px] font-bold text-on-surface tracking-wider uppercase">3 Helpers currently active</span>
+</div>
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full border border-surface bg-surface-variant"></div>
+<div class="w-6 h-6 rounded-full border border-surface bg-tertiary"></div>
+<div class="w-6 h-6 rounded-full border border-surface bg-on-surface-variant"></div>
+</div>
+</div>
+</div>
+<!-- Tactical Input Field -->
+<div class="flex items-center gap-3">
+<button class="w-14 h-14 rounded-2xl bg-surface-container-highest flex items-center justify-center text-on-surface hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<div class="flex-1 relative group">
+<input class="w-full h-14 bg-surface-container-high border-none rounded-2xl px-6 text-sm font-medium focus:ring-2 focus:ring-primary-container transition-all placeholder:text-on-surface-variant/40" placeholder="Coordinating help..." type="text"/>
+</div>
+<button class="h-14 px-8 rounded-2xl bg-primary-container text-on-primary-container flex items-center justify-center gap-2 font-black tracking-widest text-xs uppercase hover:scale-[0.98] active:scale-95 transition-all">
+<span>SEND</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</footer>
+<!-- Bottom Navigation Shell (Consistent with Shared Components but adapted for context) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/90 backdrop-blur-xl rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.4)]">
+<div class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all">
+<span class="material-symbols-outlined" data-icon="home_pin">home_pin</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-[#ff5545] text-white rounded-2xl px-6 py-2 scale-110">
+<span class="material-symbols-outlined" data-icon="history" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Alerts</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Settings</span>
+</div>
+</nav>
+<!-- Map Preview Component (Asymmetric sidebar-like element for high-end feel) -->
+<div class="hidden lg:block fixed right-8 top-32 w-80 h-[calc(100vh-250px)] bg-surface-container-high rounded-[2rem] overflow-hidden shadow-2xl border border-white/5">
+<div class="h-1/2 relative">
+<img alt="Tactical Map" class="w-full h-full object-cover grayscale opacity-60" data-alt="minimalist night city map with neon red tracking line and pulse indicators, dark aesthetic" data-location="San Francisco" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8pqbRP7ZA00-_npwwpEvCp3ortEiMF_Wb034kxN7t3kfTNFzCz7pj_u7BHbPaEJ_gd3niACVycCcECkODO3NDocNDOdZ6_ru2UFRJ3Lx5C3ioNMthcnneG-Hrcu1ahDoSQtJTtfWPRBcRhDVibUunVyVeqa3Q13OuuOPHnsgXdsMTOB3H_IDZ5XgHu1oRbLRoUpflpMZD6Qwi-H17g8eVW-G_X0shMD6XWzg32ZIruwdiewz-zux9Y4WPJNu-WF6r4zSmSMFbiKPQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-high to-transparent"></div>
+<div class="absolute top-4 left-4 flex items-center gap-2 bg-surface-dim/80 backdrop-blur px-3 py-1.5 rounded-full border border-white/10">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="text-[9px] font-black uppercase tracking-widest">Live View</span>
+</div>
+</div>
+<div class="p-6 space-y-6">
+<div class="space-y-1">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em]">Current Status</p>
+<h3 class="text-xl font-black text-primary leading-tight">ACTIVE<br/>ESCORT</h3>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">shield</span>
+</div>
+<div>
+<p class="text-[10px] font-bold text-on-surface uppercase">Protection Level</p>
+<p class="text-xs text-on-surface-variant">Maximum Tier Active</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">cell_tower</span>
+</div>
+<div>
+<p class="text-[10px] font-bold text-on-surface uppercase">Local Precinct</p>
+<p class="text-xs text-on-surface-variant">Patrol Unit #449 Dispatch</p>
+</div>
+</div>
+</div>
+<button class="w-full py-4 bg-error-container text-on-error-container rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-error transition-colors">
+                Escalate To Call
+            </button>
+</div>
+</div>
+</body></html>

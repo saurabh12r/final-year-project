@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guardian - Alert History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      body {
+        background-color: #131313;
+        color: #e5e2e1;
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#131313] fixed top-0 left-0 right-0 z-50">
+<div class="flex justify-between items-center w-full px-6 h-16 bg-[#1c1c1c]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#ffb4aa]" data-icon="security">security</span>
+<h1 class="font-['Inter'] font-bold tracking-tighter text-sm uppercase text-[#ffb4aa] text-xl font-black tracking-widest">GUARDIAN</h1>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-outline-variant">
+<img alt="User profile" data-alt="Professional portrait of a young woman with a calm and confident expression, soft cinematic lighting, dark studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPBeyXU6-xd3xkpnmSMfYrKGvjfSwN8JCMlFL7UORfTZGBFDNCpX2p8xexIP5O3Ds20KstgG6DElBgBPbL8ipRVsTCcCF0MGCbd87du0cOQTdugpesU7kJENmcyrNfFmjdpupyP2_EiF6o6faKY1eBxBR_CX2d-dqRJXvHnnLeMNm6ILHa85lDBJgnxjlJgvEMsRWgUaWoCcTjBK1FTCNCHKDBAi-ksm76IiPr0RRZcUXbrnbfXD_84aHMOeyX7O8adG3Ksy4p7L_A"/>
+</div>
+</div>
+</header>
+<main class="mt-20 px-6 space-y-8 max-w-2xl mx-auto w-full">
+<!-- ACTIVE SOS (Pinned Section) -->
+<section class="relative overflow-hidden bg-primary-container rounded-xl p-6 shadow-2xl">
+<div class="absolute top-0 right-0 p-4 opacity-20">
+<span class="material-symbols-outlined text-8xl" data-icon="emergency_share" style="font-variation-settings: 'FILL' 1;">emergency_share</span>
+</div>
+<div class="relative z-10 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 bg-white rounded-full animate-pulse"></span>
+<span class="font-['Inter'] font-bold text-xs uppercase tracking-[0.2em] text-on-primary-container">ACTIVE SOS</span>
+</div>
+<h2 class="text-3xl font-extrabold text-white tracking-tight">System Armed</h2>
+<p class="text-on-primary-container/80 text-sm leading-relaxed max-w-[80%]">
+                    Real-time monitoring is active. Tap to broadcast your location to emergency contacts immediately.
+                </p>
+<div class="mt-4 flex gap-3">
+<button class="bg-white text-on-primary-container px-6 py-2.5 rounded-full font-bold text-sm transition-transform active:scale-95">
+                        TRIGGER ALERT
+                    </button>
+<button class="bg-black/20 text-white px-6 py-2.5 rounded-full font-bold text-sm backdrop-blur-sm">
+                        VIEW STATUS
+                    </button>
+</div>
+</div>
+</section>
+<!-- Filter Tabs -->
+<nav class="flex gap-2 p-1 bg-surface-container-low rounded-xl">
+<button class="flex-1 py-3 px-4 rounded-lg bg-surface-container-highest text-primary font-bold text-sm tracking-wide transition-all">
+                All Activity
+            </button>
+<button class="flex-1 py-3 px-4 rounded-lg text-on-surface-variant font-medium text-sm tracking-wide hover:bg-surface-container transition-all">
+                Sent
+            </button>
+<button class="flex-1 py-3 px-4 rounded-lg text-on-surface-variant font-medium text-sm tracking-wide hover:bg-surface-container transition-all">
+                Received
+            </button>
+</nav>
+<!-- History List -->
+<div class="space-y-4">
+<h3 class="text-xs font-bold uppercase tracking-[0.3em] text-on-surface-variant px-1">Recent Activity</h3>
+<!-- Alert Item: Sent -->
+<div class="group relative bg-surface-container-lowest p-5 rounded-2xl flex items-start gap-4 transition-all hover:bg-surface-container-low border border-outline-variant/10">
+<div class="w-12 h-12 shrink-0 bg-primary-container/10 rounded-xl flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-3xl" data-icon="sos" style="font-variation-settings: 'FILL' 1;">sos</span>
+</div>
+<div class="flex-1 space-y-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-on-surface text-lg">SOS SENT</h4>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container px-2 py-1 rounded">Resolved</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">May 10, 2024 • 22:14 PM</p>
+<div class="pt-3 flex items-center gap-3">
+<div class="flex -space-x-2">
+<img alt="Contact" class="w-6 h-6 rounded-full border border-surface-dim" data-alt="Headshot of a man with a beard and friendly expression, minimalist lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5EL3crRCnPolmgbIqHoqbCTSnZ01C5QUlouMBPQOpeTRHzTfH2IPADvQz8l9UNHyvzbexPCtX8kw-yUjpAzYtxBigBEG2iNIkL6qgdxK24tLQkgSeItHu234Of6ZV9_qPJFtpEobbsAMffahcHXA1Xi0hg3Lj7Ow26Q3knTtJPGVvPXCkf3uAK6KOvuz5h6jHFuCK6WVzdU7czfGHGYaNANhjGuNo6_cZDIpVD2nSWNaWPA3_NnW1JNpGVrED_M6BnHcAO0pRxD9D"/>
+<img alt="Contact" class="w-6 h-6 rounded-full border border-surface-dim" data-alt="Close up portrait of a professional woman with glasses, neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-YryevhscbHhrLHSx6YMVE57Ing4u-jTIAB2Ic6GoZ8TOPgiwgNf-TgDzv0An8_q_8gj8iBl3IMbK4H6jwHsCjtKA2P_PKAN4YYODeT52QJtdI3vDimwVuLOMh4MRhqQR7SFCn35B79nF04lGxzgmLw-_CMdurR42z8CvjnPCEuH-aAJDw9ZavCBe0zJhdsG2j_zWhKvZPyW5FTKQrSGyidP1LmdJj0GwVP4ThYelRf1dvx-pVlIcBAu00L4UcOfyKx4H47r3WFrr"/>
+</div>
+<span class="text-xs text-on-surface-variant">Notified: Sarah, David +2</span>
+</div>
+</div>
+<button class="self-center p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Alert Item: Received -->
+<div class="group relative bg-surface-container-lowest p-5 rounded-2xl flex items-start gap-4 transition-all hover:bg-surface-container-low border border-outline-variant/10">
+<div class="w-12 h-12 shrink-0 bg-secondary-container/10 rounded-xl flex items-center justify-center text-secondary-container">
+<span class="material-symbols-outlined text-3xl" data-icon="notifications_active" style="font-variation-settings: 'FILL' 1;">notifications_active</span>
+</div>
+<div class="flex-1 space-y-1">
+<div class="flex justify-between items-start">
+<h4 class="font-bold text-on-surface text-lg">SOS RECEIVED</h4>
+<span class="text-[10px] font-bold text-secondary uppercase tracking-widest bg-secondary-container/10 px-2 py-1 rounded">Responded</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium">May 5, 2024 • 11:30 AM</p>
+<p class="text-xs text-on-surface-variant italic pt-2">From: Elena Rossi (Inner Circle)</p>
+</div>
+<button class="self-center p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Empty State / Load More Suggestion -->
+<div class="py-12 flex flex-col items-center justify-center text-center space-y-3">
+<div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-surface-container-highest text-4xl" data-icon="history">history</span>
+</div>
+<p class="text-on-surface-variant text-sm font-medium max-w-[200px]">History is cleared automatically every 90 days for your privacy.</p>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.4)] rounded-t-3xl">
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home_pin">home_pin</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#ff5545] text-white rounded-2xl px-6 py-2 scale-110 active:scale-90 duration-300 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="history" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Alerts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="settings">settings</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest">Settings</span>
+</a>
+</nav>
+</body></html>

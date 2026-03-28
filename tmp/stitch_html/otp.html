@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guardian - OTP Verification</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .otp-input:focus {
+            border: 1px solid rgba(173, 198, 255, 0.4);
+            outline: none;
+            box-shadow: 0 0 15px rgba(173, 198, 255, 0.1);
+        }
+        .glass-panel {
+            background: rgba(53, 53, 52, 0.6);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<!-- TopAppBar Suppressed for Transactional OTP Screen -->
+<main class="flex-grow flex flex-col items-center justify-center px-6 py-12">
+<div class="w-full max-w-md space-y-12">
+<!-- Header Section: Editorial Scale Hierarchy -->
+<div class="space-y-4">
+<div class="inline-flex items-center gap-2 text-tertiary font-label text-xs tracking-[0.2em] uppercase">
+<span class="material-symbols-outlined text-sm" data-icon="shield_lock">shield_lock</span>
+                    Secure Verification
+                </div>
+<h1 class="text-4xl md:text-5xl font-extrabold tracking-tighter text-on-surface leading-none">
+                    Verify Phone
+                </h1>
+<p class="text-on-surface-variant font-body text-base leading-relaxed max-w-[280px]">
+                    Enter the 6-digit code sent to <span class="text-on-surface font-bold tracking-tight">+91 1234567890</span>
+</p>
+</div>
+<!-- OTP Input Section: High Contrast Boxes -->
+<div class="grid grid-cols-6 gap-3 md:gap-4">
+<input autofocus="" class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+<input class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+<input class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+<input class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+<input class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+<input class="otp-input h-16 w-full text-center text-2xl font-bold bg-surface-container-lowest border-none rounded-xl text-on-surface transition-all" maxlength="1" type="text"/>
+</div>
+<!-- Resend Logic & Timer -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-secondary-container">
+<span class="material-symbols-outlined text-lg" data-icon="schedule">schedule</span>
+<span class="font-label text-sm font-semibold tracking-wider">00:45</span>
+</div>
+<button class="text-on-surface-variant hover:text-secondary transition-colors font-label text-sm uppercase tracking-widest font-bold">
+                    Resend OTP
+                </button>
+</div>
+<!-- Action Button: Emergency Red (Signature Texture) -->
+<div class="pt-8 space-y-6">
+<button class="w-full h-16 bg-gradient-to-br from-primary to-primary-container text-on-primary-container font-headline font-black text-lg tracking-widest rounded-xl shadow-[0_20px_40px_rgba(255,85,69,0.2)] hover:scale-[0.98] transition-transform flex items-center justify-center gap-3">
+                    VERIFY
+                    <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<!-- Helpful Tip (Recessed Surface) -->
+<div class="bg-surface-container-low p-6 rounded-2xl flex gap-4 items-start">
+<div class="bg-surface-container-highest p-2 rounded-lg">
+<span class="material-symbols-outlined text-tertiary" data-icon="info">info</span>
+</div>
+<div>
+<p class="text-xs font-label uppercase tracking-widest text-on-surface-variant font-bold mb-1">Safety Tip</p>
+<p class="text-sm text-on-surface-variant/80 leading-snug">Verification ensures your emergency contacts can reach you immediately during an alert.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Decorative Silent Sentinel Element (Visual Anchor) -->
+<div class="fixed top-0 right-0 p-12 opacity-5 pointer-events-none">
+<span class="material-symbols-outlined text-[180px]" data-icon="gpp_maybe">gpp_maybe</span>
+</div>
+<!-- No bottom nav on focused verification screen -->
+</body></html>

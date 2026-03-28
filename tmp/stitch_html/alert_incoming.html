@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .pulse-emergency {
+        animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+      }
+      @keyframes pulse-ring {
+        0% { transform: scale(0.8); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.2; }
+        100% { transform: scale(0.8); opacity: 0.5; }
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body overflow-hidden">
+<!-- Background Layer (Map Placeholder) -->
+<div class="fixed inset-0 z-0">
+<img class="w-full h-full object-cover opacity-40 grayscale contrast-125" data-alt="top-down dark satellite map of an urban city center with glowing orange and red light trails in a night setting" data-location="London" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-SBqfq0vCqw_3Q8afsHmy_5sngqkE7EQ_orlrlZdkHPpTRsKSz_WZWjLjKeW4bh7mlPh9PqLT1lsQYz_o385USHNjk3wxxy7PJ481W9Iqctri6giHzVQ9xexZfyTCymscKXIQIqux8ka5CGwqr7DimzmjjrHPnyrLKahpI8WlNFZK0cJKLg1HYY_H2VfXJkOIVWQVlDH93jmibK8sdVanqIcrgc8DAnaw761oU6LCCGHLFrQX-tFCyiVqPnKyZAq6mXTDKHKP6p5Y"/>
+</div>
+<!-- Top Navigation (Guardian Component) -->
+<header class="flex justify-between items-center w-full px-6 h-16 bg-[#131313] docked full-width top-0 z-50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#ffb4aa]">security</span>
+<span class="text-xl font-black text-[#ffb4aa] tracking-widest uppercase">GUARDIAN</span>
+</div>
+<div class="h-8 w-8 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a female security volunteer in dark uniform soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFb4RGHLWBARVUe5Z6uqSYb1RJu7p2HLSwtGxL1O4r5vpw--XWIQ8Cg5oElzlsA-GL_jq_1DiUoDGE_ZERFbs6IxUk7c8wmBVLZ0kY4b6vTI-d9XJ8RrQqZZAcq8Lz2b1WmFmyIx8-hTc0Dq9TWwax052B7oj5DMw2SBjt1fnPYg7HPsTZqS8cKOOowfd5BvWM3tKtQmDq6dysWOANQJNCB0fTe65vdpf_8BXS2GkxlCBOCyf6JfYLFVVVmWH2tqs9KESiJpPuE823"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="relative z-10 h-screen w-full flex flex-col items-center justify-center px-4 pt-16">
+<!-- Emergency Modal -->
+<div class="w-full max-w-md bg-surface-container-lowest/80 backdrop-blur-2xl rounded-[2rem] p-1 shadow-[0_20px_60px_rgba(0,0,0,0.8)] border border-white/5 relative overflow-hidden">
+<!-- Alert Header -->
+<div class="bg-primary-container p-6 rounded-t-[1.75rem] flex flex-col items-center text-center gap-2">
+<div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mb-1">
+<span class="material-symbols-outlined text-white text-3xl pulse-emergency" style="font-variation-settings: 'FILL' 1;">emergency</span>
+</div>
+<h2 class="font-headline font-black text-white text-xl tracking-tight uppercase leading-tight">
+                    🚨 SOS ALERT: SARAH JENKINS NEEDS HELP
+                </h2>
+<div class="flex items-center gap-2 bg-black/20 px-4 py-1 rounded-full mt-2">
+<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+<p class="text-[10px] font-bold text-white tracking-[0.2em] uppercase">Status: Immediate Danger</p>
+</div>
+</div>
+<!-- Content Area -->
+<div class="p-6 flex flex-col gap-6">
+<!-- Map Preview -->
+<div class="relative w-full h-48 rounded-2xl overflow-hidden border border-white/5">
+<img class="w-full h-full object-cover grayscale brightness-75" data-alt="detailed urban map zoom-in on street level with a glowing red circular hotspot indicating emergency location" data-location="London Central" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCft9QXpCUII_D7kHibxtfziYHdRc3cbBt52m58X7IPKzrqK29XgitAPTtIAMK_YaImKITUZeNUhaW_On6SGWBy8ouQG8MV57rm0AZdQnyvg_w0Dl-j7TVlWWPsVT_0UjXVLkIhI_t79QaKGJQQMVFGhABcsjwMBWaxGMFFFw-kAf8yn4jY_QE79A2kpuHB-sKb0HdTBScV2I3t3RbcMAdIoouWmry4nwotI6lrVYxoRO9dy3cWxXYcYMm4VXCdmYmWrDpcS9JWmNtH"/>
+<!-- Location Pin Overlay -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="relative">
+<div class="absolute -inset-4 bg-primary rounded-full animate-ping opacity-30"></div>
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</div>
+<!-- Distance Pill -->
+<div class="absolute bottom-4 left-4 right-4 bg-surface-container-highest/90 backdrop-blur-md px-4 py-3 rounded-xl border border-white/10 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-lg">directions_walk</span>
+<span class="text-sm font-bold tracking-tight">Distance: 1.2km</span>
+</div>
+<div class="h-4 w-[1px] bg-outline-variant/50"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-lg">schedule</span>
+<span class="text-sm font-bold tracking-tight">ETA: 5 mins</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-3">
+<button class="w-full h-16 bg-primary-container text-on-primary-container font-black text-lg rounded-2xl flex items-center justify-center gap-3 active:scale-95 transition-all shadow-lg shadow-primary-container/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                        ACCEPT
+                    </button>
+<button class="w-full h-14 bg-surface-container-high text-on-surface/60 font-bold text-sm rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-lg">cancel</span>
+                        REJECT
+                    </button>
+</div>
+<!-- Subtle Info -->
+<p class="text-[10px] text-center text-on-surface-variant/40 uppercase tracking-widest font-medium">
+                    Declining will re-route this alert to the next nearest Guardian
+                </p>
+</div>
+</div>
+<!-- Secondary Detail Pill -->
+<div class="mt-8 bg-surface-container-low/60 backdrop-blur-md border border-white/5 px-6 py-3 rounded-full flex items-center gap-4">
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border border-background" data-alt="user avatar photo portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE2VtjyI2lKs6PV_PEGTa8KenOuMngKOpsnToaqlW5qjrMNPqRyBAjzFsZ8w39bPyB9tkBFI3qrr7Gg7bMxnvujqcqpNBZdKvdmzP0cxMpaa6AcAmay09UIJLJlgpaMu96cJGp3YQhd0AyPCEluBti541a4Yy4jJ8cDgW0qTUK-bhQTRBeOYLPq7b3t4AuG5vaWkMnrqaihXT2B8e8wGJQcksoYazuTd7cKaKdRyzj_hPxBHdybv5et5nMKAIWC5R7dItwVRB11TKT"/>
+<img class="w-6 h-6 rounded-full border border-background" data-alt="user avatar photo portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7lDDXXXz8RGxHh8CSyMITWVoJ_xPrLd91Fw99Zx_-mxi6KwC8g04KQtpD6PZgmc9gLNF3WfZ4PRlPE7zg0uUiS7AGYVHcMOK0BCFW1QylLoyCfbUdP8bWYQCRNYP_dSx48w-L_iy7GoGY1dwWBYBANmCfJsaTGAm365UssrjnElXDMtKOfj3qQjavQueXTwfacyRd9YZrbpeCzPW2qPyDVZCBdM7_ewkkIUiDCi0CxlZy9Kq469KJpPC6a6h1lwg_W7K6FIJmssHc"/>
+</div>
+<p class="text-[11px] font-bold tracking-tight text-on-surface/70 uppercase">2 other Guardians are currently responding</p>
+</div>
+</main>
+<!-- Navigation suppressed per "Destination Rule" (Transactional/Task-focused emergency screen) -->
+</body></html>

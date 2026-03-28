@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guardian SOS Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#001a41",
+              "surface-dim": "#131313",
+              "on-secondary-fixed": "#2d1600",
+              "tertiary-fixed-dim": "#adc6ff",
+              "outline": "#ad8883",
+              "inverse-surface": "#e5e2e1",
+              "on-surface": "#e5e2e1",
+              "inverse-primary": "#c0000a",
+              "on-secondary-container": "#633700",
+              "on-primary-container": "#5c0002",
+              "on-primary-fixed": "#410001",
+              "on-surface-variant": "#e7bdb7",
+              "on-tertiary-fixed-variant": "#004493",
+              "surface": "#131313",
+              "surface-container-low": "#1c1b1b",
+              "surface-container-high": "#2a2a2a",
+              "primary-container": "#ff5545",
+              "secondary-container": "#fe9400",
+              "surface-container-lowest": "#0e0e0e",
+              "background": "#131313",
+              "outline-variant": "#5d3f3b",
+              "inverse-on-surface": "#313030",
+              "tertiary-fixed": "#d8e2ff",
+              "on-secondary": "#4b2800",
+              "on-error-container": "#ffdad6",
+              "on-primary-fixed-variant": "#930005",
+              "error": "#ffb4ab",
+              "secondary-fixed": "#ffdcbf",
+              "surface-bright": "#393939",
+              "primary-fixed": "#ffdad5",
+              "surface-tint": "#ffb4aa",
+              "secondary": "#ffbc7c",
+              "tertiary": "#adc6ff",
+              "primary-fixed-dim": "#ffb4aa",
+              "tertiary-container": "#4b8eff",
+              "surface-container-highest": "#353534",
+              "on-error": "#690005",
+              "secondary-fixed-dim": "#ffb874",
+              "primary": "#ffb4aa",
+              "surface-container": "#201f1f",
+              "on-primary": "#690003",
+              "on-tertiary": "#002e69",
+              "on-background": "#e5e2e1",
+              "surface-variant": "#353534",
+              "on-tertiary-container": "#00285c",
+              "error-container": "#93000a",
+              "on-secondary-fixed-variant": "#6a3b00"
+            },
+            fontFamily: {
+              "headline": ["Inter"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .sos-glow {
+            box-shadow: 0 0 60px 10px rgba(255, 85, 69, 0.3);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="bg-[#131313] docked full-width top-0 z-50">
+<div class="flex justify-between items-center w-full px-6 h-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#ffb4aa]" data-icon="security">security</span>
+<span class="text-xl font-black text-[#ffb4aa] tracking-widest font-['Inter'] uppercase">GUARDIAN</span>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-surface-container-highest transition-transform hover:scale-95 duration-200">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="Close up portrait of a confident young woman with warm lighting and a soft dark background professional headshot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAF6FGjMdCcZfkNQm1pskBtpAQ5ulNju2AMcz_t5P_1_giIi_6bIXpsJ-js9BTwJPo1O5HtDsZ_BsVAdDomYI9dc0Msha1njQqMry94bNenymW2EpjHmTOZ3ftnvI8nYX0gj5EgCOX6BVaq5fyyrAWENpbnTdK9ZHzdm40rkMu40lFPxExiA-XfUY74RY3oNtQq628RaKtFI7XblckmrwL0oYFY7W6XMR847v1UTeXJn_LwCPY2NOWXDcRU2tdR7rqkC-Qdq-tTFIaf"/>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center px-6 pt-4 pb-32 max-w-lg mx-auto w-full">
+<!-- BLE Device Status Bar -->
+<div class="w-full mb-8">
+<div class="bg-surface-container-low rounded-xl px-4 py-3 flex items-center justify-between group cursor-pointer hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative flex items-center justify-center">
+<span class="material-symbols-outlined text-error opacity-50" data-icon="bluetooth_disabled">bluetooth_disabled</span>
+</div>
+<div>
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em] mb-0.5">Connectivity</p>
+<p class="text-sm font-medium text-error">Device: DISCONNECTED</p>
+</div>
+</div>
+<button class="bg-surface-container-highest text-tertiary-fixed-dim px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-tertiary-container hover:text-on-tertiary-container transition-all">
+                    Tap to Connect
+                </button>
+</div>
+</div>
+<!-- SOS Section -->
+<div class="flex-1 flex flex-col items-center justify-center py-12">
+<div class="relative">
+<!-- Decorative pulse rings (Visual only) -->
+<div class="absolute inset-0 rounded-full bg-primary-container/20 scale-125"></div>
+<div class="absolute inset-0 rounded-full bg-primary-container/10 scale-150"></div>
+<!-- Main SOS Button -->
+<button class="relative w-64 h-64 rounded-full bg-gradient-to-br from-primary to-primary-container sos-glow flex flex-col items-center justify-center p-8 active:scale-90 transition-transform duration-300 ease-out z-10">
+<span class="material-symbols-outlined text-white text-6xl mb-4" data-icon="emergency_share" style="font-variation-settings: 'FILL' 1;">emergency_share</span>
+<span class="text-white text-center font-black leading-tight tracking-tighter text-2xl uppercase">TAP TO ACTIVATE SOS</span>
+</button>
+</div>
+<p class="mt-12 text-on-surface-variant text-center max-w-[240px] text-xs font-medium uppercase tracking-[0.15em] leading-relaxed">
+                Hold for 3 seconds to trigger silent alarm
+            </p>
+</div>
+<!-- Recent Emergency Contacts -->
+<div class="w-full mt-auto">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-xs font-black text-on-surface uppercase tracking-[0.2em]">Emergency Contacts</h3>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="add_circle">add_circle</span>
+</div>
+<div class="flex gap-4 overflow-x-auto hide-scrollbar -mx-6 px-6 py-2">
+<!-- Contact 1 -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-2xl overflow-hidden bg-surface-container-high p-0.5 group-hover:bg-primary transition-colors">
+<img alt="Contact 1" class="w-full h-full object-cover rounded-[14px]" data-alt="Portrait of a middle aged man with glasses and a kind smile professional studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8EgquusxGnDbm5WuHBwSw_ohjjdhA4pvhGsHqqr_8sKyMkptOgup0SR41t5qRuRvklCZnDjUgbaTzcUMG50uSfR0o5W7sPGqPEw3qQJpF27gSA2J3UmQblJnkHzAzlS-Iymw5xNrVDaeC7_wDo2Cdp0hnkuh_uBOZaiCj5Fz8vfa7w23QRCj3qGchNEkHQW7CrIQP1CXb5oWR5TlYm0t2uOAVgJw6l--rtwWag15s3cLAkq93BrBiTKGWPuhF2VGI0mXoCTi4xV9K"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Dad</span>
+</div>
+<!-- Contact 2 -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-2xl overflow-hidden bg-surface-container-high p-0.5 group-hover:bg-primary transition-colors">
+<img alt="Contact 2" class="w-full h-full object-cover rounded-[14px]" data-alt="Close up of a friendly smiling woman with braided hair soft natural outdoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhP9o277tidJumOcr3s0wGAI9Cc7CiAMHNcn_CyRE9IjMrnCsvNmwANXvcFK2W1oSkUfUlTwxATEMffi3dEPopW4uOKq_smEGJeZF3NcaeTPMw0FwZaWzZwu0Xn8E4g9XTE48YoYGj-xt-lFBOoe6ibjtl_CsL8oOALQMhMJkcSCakI8sp6ebccMFcJRAvt-j9fju9bgL2BinQdhWuXXeqB75MS4Yc2uMifbbkQPN0kR7xNgFegIHmq785sfS-j7UbkXiD30f6_jcY"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Sarah</span>
+</div>
+<!-- Contact 3 -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-2xl overflow-hidden bg-surface-container-high p-0.5 group-hover:bg-primary transition-colors">
+<img alt="Contact 3" class="w-full h-full object-cover rounded-[14px]" data-alt="Headshot of a serious young man with short dark hair in high contrast dramatic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaf8TDqknU4ZtqncFD_MeQftlC1JY8TOnS1eCWZ0qsqoC2u7dZJX1VQly6mDKIGvfL9vyowEB6vL2NxracEil3QBR-RjXYkZo1qcY5_4oL-pCAJchjfK9cwf9M2Fzeia6XQztVaewh69z1pyVpFuDnOMQ64RdH9R7kczUCpeKSAFlpImb1ZTkD5scZ4aUW_WMSrYnO01lr49vte3rIzxxVvMcF1qs2mc4T9SMKNqO30NtgL8Qxo0rYnF-f7tDaVmr06F4yWdsYaumG"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Marc</span>
+</div>
+<!-- Contact 4 -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-2xl overflow-hidden bg-surface-container-high p-0.5 group-hover:bg-primary transition-colors">
+<img alt="Contact 4" class="w-full h-full object-cover rounded-[14px]" data-alt="Portrait of an older woman with silver hair and elegant features soft warm light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8yZFWmQemPqAzNJ6CXFeaQGSsoUXVdE0xGxZPYY70xmokumJ7qX1k-j7GrEbF_Qc3PCrAVzNHkeINa8Qb7Y8S0-h1ILyQ5b88NRoHYwFeMdHNG6mD2ccg05wfsqjKf8sy2O1_YpSNRhqIZe5fARokJvU7MHjY-IA_cT7lC63VA2-18CRZp9q6_Vj65orXgVf_eAHmpt-ZJE81SwcAEOK07T40Lu30abENEU0zpN7-ZBHTDca1XfEOMbgMlp07zS3owQBj4ndVcrJR"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Mom</span>
+</div>
+<!-- Contact 5 -->
+<div class="flex-shrink-0 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-14 h-14 rounded-2xl overflow-hidden bg-surface-container-high p-0.5 group-hover:bg-primary transition-colors">
+<img alt="Contact 5" class="w-full h-full object-cover rounded-[14px]" data-alt="Young woman with bright eyes and minimal makeup soft focus urban background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhMN79zcv7jZsdBUC_7iwkKnsbbEa-J2K6DhB89hQdQBsjAcYeyB7HKxhfxO4xSD5uEdycHM6cc8uHEyA83E2KtF7KdLdy8CkdvkSaU-rjdDhqdRJ3mfE2W1ovBTXyfennTvgfr89JeX4PA8BDCr1G6F9JrOMJOZdrSYpOFkjl64n01CZoFObHmy3AZFBecYFO7trteUkFJuDRJa_xdp0UDvOs10UKd-YfvJ2KIU1VeMm-RGa9LFa22V15yyZ_cPd7v2XGYwHmaRTy"/>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Elena</span>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-4 bg-[#131313]/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.4)] rounded-t-3xl">
+<!-- Home Tab (Active) -->
+<a class="flex flex-col items-center justify-center bg-[#ff5545] text-white rounded-2xl px-6 py-2 scale-110" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="home_pin" style="font-variation-settings: 'FILL' 1;">home_pin</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Home</span>
+</a>
+<!-- Alerts Tab -->
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="history">history</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Alerts</span>
+</a>
+<!-- Settings Tab -->
+<a class="flex flex-col items-center justify-center text-[#353534] px-6 py-2 opacity-60 hover:text-[#ffb4aa] transition-all" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+<span class="font-['Inter'] font-medium text-[10px] uppercase tracking-widest mt-1">Settings</span>
+</a>
+</nav>
+</body></html>
