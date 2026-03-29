@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../core/services/app_state_service.dart';
+import '../core/services/ble_connection_service.dart';
 import '../core/services/fcm_service.dart';
 import '../core/services/location_service.dart';
 import '../core/services/sos_service.dart';
@@ -19,6 +20,9 @@ class InitialBinding extends Bindings {
     }
     if (!Get.isRegistered<FcmService>()) {
       Get.put<FcmService>(FcmService(), permanent: true);
+    }
+    if (!Get.isRegistered<BleConnectionService>()) {
+      Get.put<BleConnectionService>(BleConnectionService(), permanent: true);
     }
   }
 }

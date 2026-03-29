@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/app_state_service.dart';
+import '../../../core/services/auth_uid_cache.dart';
 import '../../../core/services/fcm_service.dart';
 import '../../../core/services/fcm_token_service.dart';
 import '../../../core/services/location_service.dart';
@@ -43,6 +44,7 @@ class LoginController extends GetxController {
     super.onReady();
     // Firebase session still valid → skip login (e.g. edge navigation to this route).
     if (_auth.currentUser != null) {
+      unawaited(AuthUidCache.setUid(_auth.currentUser!.uid));
       Get.find<AppStateService>().isLoggedIn.value = true;
       Get.offAllNamed(AppRoutes.dashboard);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -146,6 +148,7 @@ class LoginController extends GetxController {
     isLoading.value = false;
     final user = _auth.currentUser;
     if (user != null) {
+      await AuthUidCache.setUid(user.uid);
       try {
         final token = await FcmTokenService.getToken() ?? '';
         await UserFirestoreSetup.updateFcmToken(user.uid, token);

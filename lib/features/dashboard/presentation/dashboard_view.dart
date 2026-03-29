@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/services/ble_connection_service.dart';
 import '../../../core/theme/app_theme.dart';
-import '../ble_connection_controller.dart';
 import '../dashboard_controller.dart';
 
 class DashboardView extends GetView<DashboardController> {
@@ -64,99 +64,12 @@ class DashboardView extends GetView<DashboardController> {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Column(
                           children: [
-                            const SizedBox(height: 16),
-                            // BLE bar
-                            Obx(() {
-                              final ble = Get.find<BleConnectionController>();
-                              final connected = ble.isConnected.value;
-                              final label = ble.connectedDeviceName.value;
-                              return Material(
-                                color: AppTheme.surfaceContainerLow,
-                                borderRadius: BorderRadius.circular(12),
-                                child: InkWell(
-                                  onTap: controller.openBleScanner,
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          connected ? Icons.bluetooth_connected : Icons.bluetooth_searching,
-                                          color: connected ? AppTheme.tertiaryContainer : AppTheme.error,
-                                          size: 24,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'CONNECTIVITY',
-                                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                      fontSize: 10,
-                                                      fontWeight: FontWeight.w800,
-                                                      letterSpacing: 3.2,
-                                                      color: AppTheme.onSurfaceVariant,
-                                                    ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                connected ? 'CONNECTED' : 'DISCONNECTED',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                                      color: connected ? AppTheme.tertiaryContainer : AppTheme.error,
-                                                      fontWeight: FontWeight.w700,
-                                                    ),
-                                              ),
-                                              if (connected && label != null && label.isNotEmpty) ...[
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  label,
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                        color: AppTheme.onSurfaceVariant,
-                                                      ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Flexible(
-                                          child: Align(
-                                            alignment: Alignment.centerRight,
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              alignment: Alignment.centerRight,
-                                              child: Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                                decoration: BoxDecoration(
-                                                  color: AppTheme.surfaceContainerHighest,
-                                                  borderRadius: BorderRadius.circular(999),
-                                                ),
-                                                child: Text(
-                                                  connected ? 'MANAGE' : 'TAP TO CONNECT',
-                                                  maxLines: 1,
-                                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                        fontSize: 12,
-                                                        fontWeight: FontWeight.w800,
-                                                        letterSpacing: 1.2,
-                                                        color: AppTheme.tertiaryFixedDim,
-                                                      ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-                            const SizedBox(height: 32),
+                            const SizedBox(height: 20),
+                            // ── BLE Connectivity bar ──────────────────────
+                            _BleConnectivityBar(
+                              onTapConnect: controller.openBleScanner,
+                            ),
+                            const SizedBox(height: 20),
                             // SOS button section
                             SizedBox(
                               height: 420,
@@ -512,3 +425,149 @@ class _NavItem extends StatelessWidget {
   }
 }
 
+// ─── BLE Connectivity Bar ──────────────────────────────────────────────────────
+
+class _BleConnectivityBar extends StatelessWidget {
+  const _BleConnectivityBar({required this.onTapConnect});
+
+  final VoidCallback onTapConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Get.isRegistered<BleConnectionService>()) {
+      return const SizedBox.shrink();
+    }
+
+    final ble = Get.find<BleConnectionService>();
+
+    return Obx(() {
+      final connected = ble.isConnected.value;
+      final connecting = ble.isConnecting.value;
+      final deviceName = ble.connectedDeviceName.value;
+
+      final Color iconColor;
+      final Color statusColor;
+      final String statusLabel;
+      final String buttonLabel;
+      final IconData btIcon;
+
+      if (connected) {
+        iconColor = AppTheme.tertiaryContainer;
+        statusColor = AppTheme.tertiaryContainer;
+        statusLabel = deviceName ?? kBleTargetName;
+        buttonLabel = 'MANAGE';
+        btIcon = Icons.bluetooth_connected;
+      } else if (connecting) {
+        iconColor = AppTheme.secondary;
+        statusColor = AppTheme.secondary;
+        statusLabel = 'CONNECTING…';
+        buttonLabel = 'CANCEL';
+        btIcon = Icons.bluetooth_searching;
+      } else {
+        iconColor = AppTheme.onSurfaceVariant.withValues(alpha: 0.5);
+        statusColor = AppTheme.onSurfaceVariant.withValues(alpha: 0.7);
+        statusLabel = 'DISCONNECTED';
+        buttonLabel = 'TAP TO CONNECT';
+        btIcon = Icons.bluetooth_disabled;
+      }
+
+      return GestureDetector(
+        onTap: onTapConnect,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: connected
+                  ? AppTheme.tertiaryContainer.withValues(alpha: 0.35)
+                  : AppTheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            ),
+          ),
+          child: Row(
+            children: [
+              // ── Bluetooth icon with optional pulse ring ────────────────
+              SizedBox(
+                width: 40,
+                height: 40,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (connected)
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppTheme.tertiaryContainer.withValues(alpha: 0.12),
+                        ),
+                      ),
+                    Icon(btIcon, color: iconColor, size: 22),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // ── Labels ────────────────────────────────────────────────
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'CONNECTIVITY',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppTheme.onSurfaceVariant.withValues(alpha: 0.6),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.6,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      statusLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── Action chip ───────────────────────────────────────────
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: connected
+                      ? AppTheme.tertiaryContainer.withValues(alpha: 0.15)
+                      : AppTheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: connected
+                        ? AppTheme.tertiaryContainer.withValues(alpha: 0.4)
+                        : AppTheme.surfaceContainerHighest,
+                  ),
+                ),
+                child: Text(
+                  buttonLabel,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: connected
+                            ? AppTheme.tertiaryContainer
+                            : AppTheme.onSurfaceVariant,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}

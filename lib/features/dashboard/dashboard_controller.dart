@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart'
+    show debugPrint, defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get/get.dart';
 
 import '../../core/services/app_state_service.dart';
+import '../../core/services/ble_connection_service.dart';
 import '../../core/services/location_service.dart';
+import '../../core/services/safety_foreground_service.dart';
+import '../../core/services/sos_alert_check.dart';
 import '../../core/services/sos_service.dart';
 import '../../routes/app_routes.dart';
-import 'ble_connection_controller.dart';
 import 'presentation/ble_scan_bottom_sheet.dart';
 
 class DashboardController extends GetxController {
@@ -112,9 +115,17 @@ class DashboardController extends GetxController {
   void onReady() {
     super.onReady();
 
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      SafetyForegroundService.ensureInitialized();
+      unawaited(SafetyForegroundService.start());
+    }
+
     if (Get.isRegistered<LocationService>()) {
       unawaited(Get.find<LocationService>().startTracking());
     }
+
+    // Check for any SEARCHING SOS the user hasn't responded to yet.
+    unawaited(SosAlertCheck.run());
   }
 
   @override
@@ -227,18 +238,17 @@ class DashboardController extends GetxController {
     });
   }
 
-  /// Opens BLE scan + connect bottom sheet.
   void openBleScanner() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!Get.isRegistered<BleConnectionController>()) return;
-      final ble = Get.find<BleConnectionController>();
-      Get.bottomSheet<void>(
-        const BleScanBottomSheet(),
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        isDismissible: true,
-        enableDrag: true,
-      ).then((_) => ble.onSheetClosed());
+    Get.bottomSheet<void>(
+      const BleScanBottomSheet(),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      enableDrag: true,
+    ).then((_) {
+      if (Get.isRegistered<BleConnectionService>()) {
+        unawaited(Get.find<BleConnectionService>().stopScan());
+      }
     });
   }
 }

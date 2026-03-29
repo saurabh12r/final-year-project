@@ -8,3 +8,4 @@ if (!getApps().length) {
 }
 
 export { onSOSUpdate } from "./sosHistory";
+export { onSosRequestCreated } from "./sosFcm";

@@ -8,8 +8,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/app_state_service.dart';
-import '../../../core/services/sos_chat_service.dart';
-import '../../../core/services/sos_service.dart';
+import '../../../core/services/sos_action_handler.dart' show SosPostAction, handleSOSAction;
+import '../../../core/services/sos_incoming_payload.dart';
 import '../../../routes/app_routes.dart';
 
 /// Helper flow for incoming SOS (FCM → this screen → Firestore `sos_responses`).
@@ -297,8 +297,7 @@ class AlertIncomingController extends GetxController {
 
   Future<void> acceptSOS() async {
     if (hasResponded.value || sosClosed.value || isProcessing.value) return;
-    final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
+    if (_auth.currentUser?.uid == null) return;
 
     final active = _appState.activeSos.value;
     if (active != null && active.id != sosId.value) {
@@ -306,69 +305,32 @@ class AlertIncomingController extends GetxController {
       return;
     }
 
-    if (isProcessing.value) return;
     isProcessing.value = true;
-
     try {
-      final sosRef = _db.collection('sos_requests').doc(sosId.value);
-      final responseRef = _db.collection('sos_responses').doc();
-
-      // FIX: use a transaction to atomically check status and write both
-      // sos_requests (status + primaryHelperId) and sos_responses together,
-      // preventing two helpers from both passing the SEARCHING check.
-      await _db.runTransaction((txn) async {
-        final sosSnap = await txn.get(sosRef);
-        if (!sosSnap.exists) throw Exception('SOS no longer exists.');
-
-        final st = _normStatus(sosSnap.data()?['status']);
-        if (st != 'SEARCHING') {
-          throw Exception(
-            st == 'ACTIVE'
-                ? 'This SOS was already accepted.'
-                : 'This SOS is no longer available to accept.',
-          );
-        }
-
-        txn.update(sosRef, <String, dynamic>{
-          'status': 'ACTIVE',
-          'primaryHelperId': uid,
-        });
-        txn.set(responseRef, <String, dynamic>{
-          'sosId': sosId.value,
-          'userId': uid,
-          'response': 'ACCEPTED',
-          'createdAt': FieldValue.serverTimestamp(),
-          'respondedAt': FieldValue.serverTimestamp(),
-        });
-      });
-
+      final payload = SosIncomingPayload(
+        sosId: sosId.value,
+        senderId: senderId.value,
+        lat: lat.value,
+        lng: lng.value,
+      );
+      final r = await handleSOSAction(
+        action: 'ACCEPT',
+        payload: payload,
+      );
+      if (!r.success) {
+        Get.snackbar('SOS', r.errorMessage ?? 'Could not accept.');
+        return;
+      }
       hasResponded.value = true;
       _responseTimeoutTimer?.cancel();
-      _appState.activeSos.value = ActiveSos(id: sosId.value, role: SosRole.helper);
-
-      await SosChatService.instance.addParticipant(sosId: sosId.value, userId: uid);
-
-      if (Get.isRegistered<SosService>()) {
-        Get.find<SosService>().watchHelperAssignment(uid);
+      if (r.postAction == SosPostAction.navigateHelper) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Get.offAllNamed(
+            AppRoutes.sosHelper,
+            arguments: <String, dynamic>{'sosId': sosId.value},
+          );
+        });
       }
-
-      // FIX: defer navigation to the next frame so the current pointer event
-      // (finger still down) finishes its hit-test before the new Scaffold
-      // (sosHelper) is mounted — prevents "hit test on unlaid-out RenderStack".
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Get.offAllNamed(
-          AppRoutes.sosHelper,
-          arguments: <String, dynamic>{'sosId': sosId.value},
-        );
-      });
-    } catch (e, st) {
-      debugPrint('acceptSOS failed: $e\n$st');
-      Get.snackbar(
-        'SOS',
-        e is Exception
-            ? e.toString().replaceFirst('Exception: ', '')
-            : 'Could not accept. Try again.',
-      );
     } finally {
       isProcessing.value = false;
     }
@@ -376,12 +338,31 @@ class AlertIncomingController extends GetxController {
 
   Future<void> rejectSOS() async {
     if (hasResponded.value || sosClosed.value || isProcessing.value) return;
-    final ok = await _submitResponse('DECLINED');
-    if (ok) {
-      // FIX: defer navigation to the next frame for the same reason as acceptSOS.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _popIncomingOrDashboard();
-      });
+    isProcessing.value = true;
+    try {
+      final payload = SosIncomingPayload(
+        sosId: sosId.value,
+        senderId: senderId.value,
+        lat: lat.value,
+        lng: lng.value,
+      );
+      final r = await handleSOSAction(
+        action: 'DECLINE',
+        payload: payload,
+      );
+      if (!r.success) {
+        Get.snackbar('SOS', r.errorMessage ?? 'Could not decline.');
+        return;
+      }
+      hasResponded.value = true;
+      _responseTimeoutTimer?.cancel();
+      if (r.postAction == SosPostAction.popIncoming) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _popIncomingOrDashboard();
+        });
+      }
+    } finally {
+      isProcessing.value = false;
     }
   }
 }

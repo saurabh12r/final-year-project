@@ -8,7 +8,9 @@ import 'package:get/get.dart';
 import '../../core/theme/app_theme.dart';
 
 import '../../core/services/app_state_service.dart';
+import '../../core/services/auth_uid_cache.dart';
 import '../../core/services/location_service.dart';
+import '../../core/services/safety_foreground_service.dart';
 import '../../core/services/sos_service.dart';
 import '../../routes/app_routes.dart';
 
@@ -333,11 +335,13 @@ class ProfileController extends GetxController {
   }
 
   Future<void> logout() async {
+    await SafetyForegroundService.stopOnLogout();
     try {
       await _auth.signOut();
     } catch (e, st) {
       debugPrint('logout signOut: $e\n$st');
     }
+    await AuthUidCache.setUid(null);
     if (Get.isRegistered<AppStateService>()) {
       Get.find<AppStateService>().isLoggedIn.value = false;
       Get.find<AppStateService>().activeSos.value = null;

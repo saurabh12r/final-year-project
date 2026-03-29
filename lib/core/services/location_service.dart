@@ -16,8 +16,8 @@ class LocationService extends GetxService {
   StreamSubscription<Position>? _positionSub;
   DateTime? _lastWriteAt;
 
-  static const Duration _minWriteInterval = Duration(seconds: 8);
-  static const double _minDistanceMetersForWrite = 12.0;
+  static const Duration _minWriteInterval = Duration(seconds: 30);
+  static const double _minDistanceMetersForWrite = 15.0;
 
   Future<void> startTracking() async {
     if (isTracking.value) return;
@@ -27,7 +27,7 @@ class LocationService extends GetxService {
 
     final settings = const LocationSettings(
       accuracy: LocationAccuracy.high,
-      distanceFilter: 10,
+      distanceFilter: 15,
     );
 
     _positionSub?.cancel();

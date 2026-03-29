@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/app_state_service.dart';
+import '../../../core/services/auth_uid_cache.dart';
 import '../../../core/services/fcm_service.dart';
 import '../../../core/services/fcm_token_service.dart';
 import '../../../core/services/location_service.dart';
@@ -90,6 +90,7 @@ class SignupController extends GetxController {
         guardianPhoneE164: _guardianPhoneE164,
         fcmToken: fcmToken,
       );
+      await AuthUidCache.setUid(user.uid);
       if (Get.isRegistered<LocationService>()) {
         await Get.find<LocationService>().startTracking();
       }
@@ -103,6 +104,7 @@ class SignupController extends GetxController {
     } catch (e, st) {
       debugPrint('Signup Firestore write failed: $e\n$st');
       Get.snackbar('Error', 'Could not save your profile. Try again.');
+      await AuthUidCache.setUid(null);
       await _auth.signOut();
     } finally {
       isLoading.value = false;

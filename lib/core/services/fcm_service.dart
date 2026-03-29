@@ -10,20 +10,29 @@ import 'package:get/get.dart';
 import '../../firebase_options.dart';
 import '../../routes/app_routes.dart';
 import 'app_state_service.dart';
+import 'sos_fcm_payload.dart';
+import 'sos_incoming_payload.dart';
+import 'sos_local_notifications.dart';
 
-const String _kSosRequestType = 'SOS_REQUEST';
-
-/// Top-level handler (required for background isolate). Only initializes Firebase;
-/// no background service or long-running work.
+/// Top-level FCM background handler — data-only SOS → local notification (actions → [handleSOSAction]).
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final data = Map<String, dynamic>.from(message.data);
   if (kDebugMode) {
-    debugPrint('FCM background message: ${message.messageId} data=${message.data}');
+    debugPrint('[FCM][BG] id=${message.messageId} data=$data');
+  }
+  if (!isSosFcmDataMessage(data)) {
+    return;
+  }
+  final p = SosIncomingPayload.tryParse(data);
+  if (p != null) {
+    await SosLocalNotifications.showSosAlert(p);
   }
 }
 
-/// FCM for helper SOS flow: opens [AppRoutes.alertIncoming] with payload data.
+/// FCM: incoming SOS data → local notification with ACCEPT/DECLINE (same actions as in-app).
 class FcmService extends GetxService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
@@ -35,11 +44,13 @@ class FcmService extends GetxService {
   Map<String, String>? _pendingIncoming;
 
   Future<void> init() async {
+    await SosLocalNotifications.init();
+
     try {
       await _messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
+        alert: false,
         badge: true,
-        sound: true,
+        sound: false,
       );
     } catch (e, st) {
       debugPrint('FCM setForegroundNotificationPresentationOptions: $e\n$st');
@@ -50,35 +61,29 @@ class FcmService extends GetxService {
     final initial = await _messaging.getInitialMessage();
     if (initial != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_onRemoteMessage(initial, showForegroundHint: false));
+        unawaited(_onRemoteMessage(initial));
       });
     }
 
     FirebaseMessaging.onMessageOpenedApp.listen(
-      (m) => unawaited(_onRemoteMessage(m, showForegroundHint: false)),
+      (m) => unawaited(_onRemoteMessage(m)),
     );
     FirebaseMessaging.onMessage.listen(
-      (m) => unawaited(_onRemoteMessage(m, showForegroundHint: true)),
+      (m) => unawaited(_onRemoteMessage(m)),
     );
   }
 
-  Future<void> _onRemoteMessage(
-    RemoteMessage message, {
-    required bool showForegroundHint,
-  }) async {
+  Future<void> _onRemoteMessage(RemoteMessage message) async {
     if (kDebugMode) {
-      debugPrint(
-        'FCM: id=${message.messageId} foregroundHint=$showForegroundHint data=${message.data}',
-      );
+      debugPrint('FCM: id=${message.messageId} data=${message.data}');
     }
 
     if (!_markHandledIfNew(message)) return;
 
     final data = Map<String, dynamic>.from(message.data);
-    await handleMessage(data, showForegroundHint: showForegroundHint);
+    await handleMessage(data);
   }
 
-  /// Dedup by [RemoteMessage.messageId], with a fallback key from payload when id is missing.
   bool _markHandledIfNew(RemoteMessage message) {
     final id = message.messageId?.trim();
     final key = (id != null && id.isNotEmpty)
@@ -95,20 +100,21 @@ class FcmService extends GetxService {
   }
 
   String? _fallbackDedupeKey(Map<String, dynamic> data) {
-    final sosId = data['sosId']?.toString() ?? '';
+    final sosId = data['sosId']?.toString() ?? data['sos_id']?.toString() ?? '';
     if (sosId.isEmpty) return null;
     return 'sos:$sosId';
   }
 
-  /// Single entry for parsed FCM `data` (after duplicate checks on [RemoteMessage]).
-  ///
-  /// Navigates to [AppRoutes.alertIncoming] when [type] is [SOS_REQUEST].
-  Future<void> handleMessage(
-    Map<String, dynamic> data, {
-    bool showForegroundHint = false,
-  }) async {
-    final type = data['type']?.toString();
-    if (type != _kSosRequestType) return;
+  /// Entry for parsed FCM `data` (after duplicate checks on [RemoteMessage]).
+  Future<void> handleMessage(Map<String, dynamic> data) async {
+    if (!isSosFcmDataMessage(data)) {
+      if (kDebugMode) {
+        debugPrint('[FCM][FG] skipped (not sos_request / invalid payload): $data');
+      }
+      return;
+    }
+    final payload = SosIncomingPayload.tryParse(data);
+    if (payload == null) return;
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
@@ -116,22 +122,74 @@ class FcmService extends GetxService {
       return;
     }
 
-    await _navigateToIncoming(data, showForegroundHint: showForegroundHint);
+    if (!_canShowIncomingSos(payload.sosId)) {
+      return;
+    }
+
+    // Always show the local notification (heads-up / lock screen / shade).
+    await SosLocalNotifications.showSosAlert(payload);
+
+    // If the app is open, also push the full alert-incoming screen immediately
+    // so the helper doesn't have to pull down the notification shade.
+    _openAlertIncomingIfNeeded(payload);
   }
 
-  /// Persists payload until [processPendingNotification] runs after login.
+  /// Navigates to [AppRoutes.alertIncoming] when the app is open, unless:
+  ///  • already on that screen for the same SOS
+  ///  • already on the helper screen (accepted another SOS)
+  void _openAlertIncomingIfNeeded(SosIncomingPayload payload) {
+    if (FirebaseAuth.instance.currentUser == null) return;
+
+    final currentRoute = Get.currentRoute;
+
+    // Already viewing this exact incoming alert — do nothing.
+    if (currentRoute == AppRoutes.alertIncoming) {
+      final cur = Get.arguments;
+      if (cur is Map && cur['sosId']?.toString() == payload.sosId) return;
+    }
+
+    // Busy responding to a different SOS as helper — do not interrupt.
+    if (currentRoute == AppRoutes.sosHelper) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.toNamed(AppRoutes.alertIncoming, arguments: payload.toRouteArguments());
+    });
+  }
+
+  bool _canShowIncomingSos(String sosId) {
+    if (!Get.isRegistered<AppStateService>()) return true;
+    final app = Get.find<AppStateService>();
+    final active = app.activeSos.value;
+    if (active != null) {
+      if (active.role == SosRole.sender) {
+        return false;
+      }
+      if (active.id != sosId) {
+        Get.snackbar(
+          'SOS',
+          'Finish your current emergency before responding to another.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+    }
+    return true;
+  }
+
   void storePendingNotification(Map<String, dynamic> data) {
-    final type = data['type']?.toString();
-    if (type != _kSosRequestType) return;
-    _pendingIncoming = _stringifyData(data);
+    final payload = SosIncomingPayload.tryParse(data);
+    if (payload == null) return;
+    _pendingIncoming = _stringifyData(Map<String, dynamic>.from(data));
   }
 
-  /// Call after successful login when [FirebaseAuth] has a user.
   void processPendingNotification() {
     final pending = _pendingIncoming;
     _pendingIncoming = null;
     if (pending == null) return;
-    unawaited(_navigateToIncoming(Map<String, dynamic>.from(pending), showForegroundHint: false));
+    final data = Map<String, dynamic>.from(pending);
+    final payload = SosIncomingPayload.tryParse(data);
+    if (payload == null) return;
+    unawaited(SosLocalNotifications.showSosAlert(payload));
   }
 
   Map<String, String> _stringifyData(Map<String, dynamic> raw) {
@@ -140,45 +198,5 @@ class FcmService extends GetxService {
       out[e.key] = e.value?.toString() ?? '';
     }
     return out;
-  }
-
-  Future<void> _navigateToIncoming(
-    Map<String, dynamic> raw, {
-    required bool showForegroundHint,
-  }) async {
-    final data = _stringifyData(raw);
-    final sosId = data['sosId'] ?? '';
-    if (sosId.isEmpty) return;
-
-    if (!Get.isRegistered<AppStateService>()) return;
-    final app = Get.find<AppStateService>();
-
-    final active = app.activeSos.value;
-    if (active != null) {
-      if (active.role == SosRole.sender) {
-        return;
-      }
-      if (active.id != sosId) {
-        Get.snackbar(
-          'SOS',
-          'Finish your current emergency before responding to another.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
-        return;
-      }
-    }
-
-    if (Get.currentRoute == AppRoutes.alertIncoming) {
-      final args = Get.arguments;
-      if (args is Map && args['sosId']?.toString() == sosId) {
-        return;
-      }
-    }
-
-    await Get.toNamed(AppRoutes.alertIncoming, arguments: data);
-
-    if (showForegroundHint) {
-      Get.snackbar('SOS', 'Incoming emergency request', snackPosition: SnackPosition.TOP);
-    }
   }
 }
