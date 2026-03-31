@@ -18,7 +18,9 @@ import 'sos_local_notifications.dart';
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  }
   final data = Map<String, dynamic>.from(message.data);
   if (kDebugMode) {
     debugPrint('[FCM][BG] id=${message.messageId} data=$data');
@@ -28,7 +30,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   }
   final p = SosIncomingPayload.tryParse(data);
   if (p != null) {
-    await SosLocalNotifications.showSosAlert(p);
+    await SosLocalNotifications.showSosAlert(p, isBackground: true);
   }
 }
 
@@ -43,20 +45,35 @@ class FcmService extends GetxService {
 
   Map<String, String>? _pendingIncoming;
 
-  Future<void> init() async {
-    await SosLocalNotifications.init();
+  @override
+  void onInit() {
+    super.onInit();
+    // Initialize FCM immediately upon service registration.
+    unawaited(_initAsync());
+  }
+
+  Future<void> _initAsync() async {
+    try {
+      await SosLocalNotifications.init(isBackground: false);
+    } catch (e, st) {
+      debugPrint('SosLocalNotifications.init error: $e\n$st');
+    }
 
     try {
       await _messaging.setForegroundNotificationPresentationOptions(
-        alert: false,
+        alert: true,
         badge: true,
-        sound: false,
+        sound: true,
       );
     } catch (e, st) {
       debugPrint('FCM setForegroundNotificationPresentationOptions: $e\n$st');
     }
 
-    await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    try {
+      await _messaging.requestPermission(alert: true, badge: true, sound: true);
+    } catch (e) {
+      debugPrint('FCM requestPermission error: $e');
+    }
 
     final initial = await _messaging.getInitialMessage();
     if (initial != null) {
@@ -127,7 +144,7 @@ class FcmService extends GetxService {
     }
 
     // Always show the local notification (heads-up / lock screen / shade).
-    await SosLocalNotifications.showSosAlert(payload);
+    await SosLocalNotifications.showSosAlert(payload, isBackground: false);
 
     // If the app is open, also push the full alert-incoming screen immediately
     // so the helper doesn't have to pull down the notification shade.

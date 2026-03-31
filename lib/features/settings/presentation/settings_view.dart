@@ -27,27 +27,13 @@ class SettingsView extends GetView<SettingsController> {
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.2,
                               color: AppTheme.primary,
                             ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppTheme.outlineVariant.withValues(alpha: 0.30)),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          'https://lh3.googleusercontent.com/aida-public/AB6AXuA5wnTNApIXVJiCij85Q4i4EixNPL2gzIluPoDOnhd-uFjWJ1j7fFTKUKLjcGRlqahMpp8Q7m-8MYflpxftMvlw7PM70kLAjWktPoFnFJkRvIuvKCMyDgDrSJTRgKsnoag5uuLT4oBhhg8zHIIJXPg-LaxZZ7xqKUl5j1Mke1P3N-hEGOsuFgdt6qHmUeVnSf1uPRsnp-VJMT78QkQmxBMdQDybJ5XeP3bIwhvVuZTw04JNKGSDSPPwahmpaCygQ9Iodoex3YbzT9Sa',
-                          fit: BoxFit.cover,
-                        ),
                       ),
                     ],
                   ),

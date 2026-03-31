@@ -4,6 +4,7 @@ import '../core/services/app_state_service.dart';
 import '../core/services/ble_connection_service.dart';
 import '../core/services/fcm_service.dart';
 import '../core/services/location_service.dart';
+import '../core/services/sos_incoming_watcher.dart';
 import '../core/services/sos_service.dart';
 
 class InitialBinding extends Bindings {
@@ -23,6 +24,9 @@ class InitialBinding extends Bindings {
     }
     if (!Get.isRegistered<BleConnectionService>()) {
       Get.put<BleConnectionService>(BleConnectionService(), permanent: true);
+    }
+    if (!Get.isRegistered<SosIncomingWatcher>()) {
+      Get.put<SosIncomingWatcher>(SosIncomingWatcher(), permanent: true);
     }
   }
 }

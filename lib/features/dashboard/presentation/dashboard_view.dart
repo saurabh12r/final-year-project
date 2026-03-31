@@ -27,30 +27,12 @@ class DashboardView extends GetView<DashboardController> {
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: AppTheme.primary,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 3.0,
                             ),
-                      ),
-                      const Spacer(),
-                      InkWell(
-                        onTap: controller.openProfile,
-                        borderRadius: BorderRadius.circular(999),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppTheme.surfaceContainerHighest, width: 2),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.network(
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuAF6FGjMdCcZfkNQm1pskBtpAQ5ulNju2AMcz_t5P_1_giIi_6bIXpsJ-js9BTwJPo1O5HtDsZ_BsVAdDomYI9dc0Msha1njQqMry94bNenymW2EpjHmTOZ3ftnvI8nYX0gj5EgCOX6BVaq5fyyrAWENpbnTdK9ZHzdm40rkMu40lFPxExiA-XfUY74RY3oNtQq628RaKtFI7XblckmrwL0oYFY7W6XMR847v1UTeXJn_LwCPY2NOWXDcRU2tdR7rqkC-Qdq-tTFIaf',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -68,6 +50,7 @@ class DashboardView extends GetView<DashboardController> {
                             // ── BLE Connectivity bar ──────────────────────
                             _BleConnectivityBar(
                               onTapConnect: controller.openBleScanner,
+                              onToggle: controller.toggleBle,
                             ),
                             const SizedBox(height: 20),
                             // SOS button section
@@ -280,7 +263,7 @@ class DashboardView extends GetView<DashboardController> {
   }
 }
 
-/// Large SOS circle: scale + gradient shift on press.
+/// Large SOS circle: scale + gradient shift on press, spinner overlay when loading.
 class _SosActivateButton extends StatefulWidget {
   const _SosActivateButton({required this.onTap});
 
@@ -290,83 +273,163 @@ class _SosActivateButton extends StatefulWidget {
   State<_SosActivateButton> createState() => _SosActivateButtonState();
 }
 
-class _SosActivateButtonState extends State<_SosActivateButton> {
+class _SosActivateButtonState extends State<_SosActivateButton>
+    with SingleTickerProviderStateMixin {
   bool _pressed = false;
+  bool _widgetMounted = false;
+
+  late final AnimationController _pressCtrl;
+  late final Animation<double> _scaleAnim;
 
   static const List<Color> _gradientIdle = [AppTheme.primary, AppTheme.primaryContainer];
   static const List<Color> _gradientPressed = [
     Color(0xFFFF8A7A),
     Color(0xFFB3150E),
   ];
+  static const List<Color> _gradientLoading = [
+    Color(0xFFFF6B5B),
+    Color(0xFF8B0E09),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _widgetMounted = true;
+    _pressCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 120),
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+    _scaleAnim = Tween<double>(begin: 1.0, end: 0.94).animate(
+      CurvedAnimation(parent: _pressCtrl, curve: Curves.easeOutCubic),
+    );
+  }
+
+  @override
+  void dispose() {
+    _widgetMounted = false;
+    _pressCtrl.dispose();
+    super.dispose();
+  }
 
   void _setPressed(bool v) {
-    if (_pressed != v) setState(() => _pressed = v);
+    if (!_widgetMounted) return;
+    if (_pressed == v) return;
+    if (v) {
+      _pressCtrl.forward();
+    } else {
+      _pressCtrl.reverse();
+    }
+    setState(() => _pressed = v);
   }
 
   Future<void> _handleTap() async {
+    if (!_widgetMounted) return;
     await widget.onTap();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
-      onTap: _handleTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.94 : 1.0,
-        duration: const Duration(milliseconds: 140),
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
-          width: 256,
-          height: 256,
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: _pressed ? _gradientPressed : _gradientIdle,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: (_pressed ? const Color(0xFFB3150E) : AppTheme.primaryContainer).withValues(
-                  alpha: _pressed ? 0.45 : 0.30,
-                ),
-                blurRadius: _pressed ? 48 : 60,
-                spreadRadius: _pressed ? 4 : 10,
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.emergency_share,
-                size: 64,
-                color: _pressed ? const Color(0xFFFFECEB) : Colors.white,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'TAP TO ACTIVATE SOS',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: _pressed ? const Color(0xFFFFECEB) : Colors.white,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.2,
-                      fontSize: 22,
-                      height: 1.1,
+    final ctrl = Get.find<DashboardController>();
+    return Obx(() {
+      final isLoading = ctrl.isCreatingSos.value;
+      final colors = isLoading
+          ? _gradientLoading
+          : (_pressed ? _gradientPressed : _gradientIdle);
+      final shadowColor = isLoading
+          ? const Color(0xFF8B0E09)
+          : _pressed
+              ? const Color(0xFFB3150E)
+              : AppTheme.primaryContainer;
+
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: isLoading ? null : (_) => _setPressed(true),
+        onTapUp: isLoading ? null : (_) => _setPressed(false),
+        onTapCancel: isLoading ? null : () => _setPressed(false),
+        onTap: isLoading ? null : _handleTap,
+        child: AnimatedBuilder(
+          animation: _pressCtrl,
+          builder: (context, child) {
+            final scale = isLoading ? 0.96 : _scaleAnim.value;
+            return Transform.scale(
+              scale: scale,
+              child: Container(
+                width: 256,
+                height: 256,
+                padding: const EdgeInsets.all(32),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: colors,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: shadowColor.withValues(
+                        alpha: isLoading ? 0.55 : (_pressed ? 0.45 : 0.30),
+                      ),
+                      blurRadius: isLoading ? 56 : (_pressed ? 48 : 60),
+                      spreadRadius: isLoading ? 6 : (_pressed ? 4 : 10),
                     ),
+                  ],
+                ),
+                child: child,
               ),
-            ],
-          ),
+            );
+          },
+          child: isLoading
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(
+                      width: 52,
+                      height: 52,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3.5,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'ACTIVATING…',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.2,
+                            fontSize: 20,
+                            height: 1.1,
+                          ),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.emergency_share,
+                      size: 64,
+                      color: _pressed ? const Color(0xFFFFECEB) : Colors.white,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'TAP TO ACTIVATE SOS',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            color: _pressed ? const Color(0xFFFFECEB) : Colors.white,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.2,
+                            fontSize: 22,
+                            height: 1.1,
+                          ),
+                    ),
+                  ],
+                ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
@@ -428,9 +491,13 @@ class _NavItem extends StatelessWidget {
 // ─── BLE Connectivity Bar ──────────────────────────────────────────────────────
 
 class _BleConnectivityBar extends StatelessWidget {
-  const _BleConnectivityBar({required this.onTapConnect});
+  const _BleConnectivityBar({
+    required this.onTapConnect,
+    required this.onToggle,
+  });
 
   final VoidCallback onTapConnect;
+  final void Function(bool) onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -441,33 +508,91 @@ class _BleConnectivityBar extends StatelessWidget {
     final ble = Get.find<BleConnectionService>();
 
     return Obx(() {
+      final enabled = ble.bleEnabled.value;
       final connected = ble.isConnected.value;
       final connecting = ble.isConnecting.value;
       final deviceName = ble.connectedDeviceName.value;
 
+      // ── Disabled state ────────────────────────────────────────────────
+      if (!enabled) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceContainerLow.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppTheme.surfaceContainerHighest.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.bluetooth_disabled,
+                color: AppTheme.onSurfaceVariant.withValues(alpha: 0.3),
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'CONNECTIVITY',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppTheme.onSurfaceVariant.withValues(alpha: 0.3),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.6,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'BLE DISABLED',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppTheme.onSurfaceVariant.withValues(alpha: 0.4),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              Transform.scale(
+                scale: 0.85,
+                child: Switch(
+                  value: false,
+                  onChanged: onToggle,
+                  activeColor: AppTheme.tertiaryContainer,
+                  inactiveThumbColor: AppTheme.onSurfaceVariant.withValues(alpha: 0.4),
+                  inactiveTrackColor: AppTheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      // ── Enabled state — pick colours by connection status ─────────────
       final Color iconColor;
       final Color statusColor;
       final String statusLabel;
-      final String buttonLabel;
       final IconData btIcon;
 
       if (connected) {
         iconColor = AppTheme.tertiaryContainer;
         statusColor = AppTheme.tertiaryContainer;
         statusLabel = deviceName ?? kBleTargetName;
-        buttonLabel = 'MANAGE';
         btIcon = Icons.bluetooth_connected;
       } else if (connecting) {
         iconColor = AppTheme.secondary;
         statusColor = AppTheme.secondary;
         statusLabel = 'CONNECTING…';
-        buttonLabel = 'CANCEL';
         btIcon = Icons.bluetooth_searching;
       } else {
         iconColor = AppTheme.onSurfaceVariant.withValues(alpha: 0.5);
         statusColor = AppTheme.onSurfaceVariant.withValues(alpha: 0.7);
         statusLabel = 'DISCONNECTED';
-        buttonLabel = 'TAP TO CONNECT';
         btIcon = Icons.bluetooth_disabled;
       }
 
@@ -486,7 +611,7 @@ class _BleConnectivityBar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // ── Bluetooth icon with optional pulse ring ────────────────
+              // ── Bluetooth icon ────────────────────────────────────────
               SizedBox(
                 width: 40,
                 height: 40,
@@ -538,30 +663,43 @@ class _BleConnectivityBar extends StatelessWidget {
                 ),
               ),
 
-              // ── Action chip ───────────────────────────────────────────
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(
-                  color: connected
-                      ? AppTheme.tertiaryContainer.withValues(alpha: 0.15)
-                      : AppTheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
+              // ── Connect chip ──────────────────────────────────────────
+              if (!connecting)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
                     color: connected
-                        ? AppTheme.tertiaryContainer.withValues(alpha: 0.4)
-                        : AppTheme.surfaceContainerHighest,
+                        ? AppTheme.tertiaryContainer.withValues(alpha: 0.15)
+                        : AppTheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: connected
+                          ? AppTheme.tertiaryContainer.withValues(alpha: 0.4)
+                          : AppTheme.surfaceContainerHighest,
+                    ),
+                  ),
+                  child: Text(
+                    connected ? 'MANAGE' : 'CONNECT',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: connected
+                              ? AppTheme.tertiaryContainer
+                              : AppTheme.onSurfaceVariant,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
                   ),
                 ),
-                child: Text(
-                  buttonLabel,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: connected
-                            ? AppTheme.tertiaryContainer
-                            : AppTheme.onSurfaceVariant,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
-                      ),
+
+              // ── Toggle ────────────────────────────────────────────────
+              Transform.scale(
+                scale: 0.85,
+                child: Switch(
+                  value: true,
+                  onChanged: onToggle,
+                  activeColor: AppTheme.tertiaryContainer,
+                  inactiveThumbColor: AppTheme.onSurfaceVariant.withValues(alpha: 0.4),
+                  inactiveTrackColor: AppTheme.surfaceContainerHighest,
                 ),
               ),
             ],

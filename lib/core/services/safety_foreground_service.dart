@@ -22,7 +22,10 @@ abstract final class SafetyForegroundService {
         playSound: false,
       ),
       foregroundTaskOptions: ForegroundTaskOptions(
-        eventAction: ForegroundTaskEventAction.nothing(),
+        // Fires onRepeatEvent every 30 s — used to poll location in the
+        // foreground-service isolate (getPositionStream is not usable there
+        // because it requires Android Activity context).
+        eventAction: ForegroundTaskEventAction.repeat(30000),
         autoRunOnBoot: false,
         autoRunOnMyPackageReplaced: true,
         allowWakeLock: true,

@@ -41,13 +41,9 @@ class DashboardController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Only attach Firestore stream here — no direct Rx writes.
     final uid = _uid;
-    if (uid == null) {
-      isLoadingUser.value = false;
-      _clearEmergencyContact();
-      return;
-    }
-
+    if (uid == null) return;
     _userSub = _firestore.collection('users').doc(uid).snapshots().listen(
       _onUserSnapshot,
       onError: (Object e, StackTrace st) {
@@ -55,10 +51,40 @@ class DashboardController extends GetxController {
         isLoadingUser.value = false;
       },
     );
+  }
 
-    if (Get.isRegistered<SosService>()) {
+  @override
+  void onReady() {
+    super.onReady();
+    // Deferred Rx writes and side-effects — safe after first frame.
+    final uid = _uid;
+    if (uid == null) {
+      isLoadingUser.value = false;
+      _clearEmergencyContact();
+    } else if (Get.isRegistered<SosService>()) {
       Get.find<SosService>().watchHelperAssignment(uid);
     }
+
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      SafetyForegroundService.ensureInitialized();
+      unawaited(SafetyForegroundService.start());
+    }
+
+    if (Get.isRegistered<LocationService>()) {
+      unawaited(Get.find<LocationService>().startTracking());
+    }
+
+    // Defer SOS check to the next frame to avoid navigation mid-build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(SosAlertCheck.run());
+    });
+  }
+
+  @override
+  void onClose() {
+    _userSub?.cancel();
+    _sosSub?.cancel();
+    super.onClose();
   }
 
   void _onUserSnapshot(DocumentSnapshot<Map<String, dynamic>> snap) {
@@ -111,30 +137,6 @@ class DashboardController extends GetxController {
     );
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      SafetyForegroundService.ensureInitialized();
-      unawaited(SafetyForegroundService.start());
-    }
-
-    if (Get.isRegistered<LocationService>()) {
-      unawaited(Get.find<LocationService>().startTracking());
-    }
-
-    // Check for any SEARCHING SOS the user hasn't responded to yet.
-    unawaited(SosAlertCheck.run());
-  }
-
-  @override
-  void onClose() {
-    _userSub?.cancel();
-    _sosSub?.cancel();
-    super.onClose();
-  }
-
   /// Creates SOS in Firestore + updates user, then opens sender flow.
   Future<void> startSosSender() async {
     final uid = _uid;
@@ -143,32 +145,19 @@ class DashboardController extends GetxController {
       return;
     }
 
+    // Guard: already active (from cached state — no extra network round-trip)
     final cached = userData.value?['activeSOSId'];
-    if (cached is String && cached.isNotEmpty) {
+    if ((cached is String && cached.isNotEmpty) || _appState.activeSos.value != null) {
       Get.snackbar('SOS', 'An SOS is already active');
       return;
     }
-    try {
-      final fresh = await _firestore.collection('users').doc(uid).get();
-      final aid = fresh.data()?['activeSOSId'];
-      if (aid is String && aid.isNotEmpty) {
-        Get.snackbar('SOS', 'An SOS is already active');
-        return;
-      }
-    } catch (e, st) {
-      debugPrint('startSosSender user read failed: $e\n$st');
-      Get.snackbar('Error', 'Could not verify SOS state');
-      return;
-    }
-    if (_appState.activeSos.value != null) {
-      Get.snackbar('SOS', 'An SOS is already active');
-      return;
-    }
+
     if (_sosService == null) {
       Get.snackbar('Error', 'SOS not ready');
       return;
     }
 
+    // Mark loading immediately so the button shows spinner right away.
     isCreatingSos.value = true;
     try {
       final location = Get.find<LocationService>();
@@ -188,13 +177,12 @@ class DashboardController extends GetxController {
         return;
       }
 
-      await _sosService!.setUserActiveSosId(uid, sosId);
+      // Update local state first, then Firestore — navigation feels instant.
       _appState.activeSos.value = ActiveSos(id: sosId, role: SosRole.sender);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (Get.currentRoute == AppRoutes.dashboard) {
-          Get.toNamed(AppRoutes.sosSender);
-        }
-      });
+      Get.toNamed(AppRoutes.sosSender);
+
+      // Write to Firestore in the background — no need to await before navigating.
+      unawaited(_sosService!.setUserActiveSosId(uid, sosId));
     } catch (e, st) {
       debugPrint('startSosSender failed: $e\n$st');
       Get.snackbar('Error', 'Could not start SOS');
@@ -236,6 +224,12 @@ class DashboardController extends GetxController {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.toNamed(AppRoutes.alerts);
     });
+  }
+
+  void toggleBle(bool enabled) {
+    if (Get.isRegistered<BleConnectionService>()) {
+      unawaited(Get.find<BleConnectionService>().setBleEnabled(enabled));
+    }
   }
 
   void openBleScanner() {

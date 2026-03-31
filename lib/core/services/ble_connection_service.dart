@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -32,6 +33,7 @@ void _bleSos(String msg) => debugPrint('$_red$_bold[BLE 🚨 SOS]$_r$_red $msg$_
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const String kBleDevicePrefsKey = 'ble_device_id';
+const String kBleEnabledKey = 'ble_service_enabled';
 const String kBleServiceUuid = '12345678-1234-1234-1234-123456789abc';
 const String kBleCharUuid = '87654321-4321-4321-4321-cba987654321';
 const String kBleTargetName = 'ESP32C3_BLE';
@@ -50,6 +52,7 @@ class BleConnectionService extends GetxService {
   final RxBool isConnected = false.obs;
   final RxBool isConnecting = false.obs;
   final RxBool isScanning = false.obs;
+  final RxBool bleEnabled = true.obs;
   final Rx<BleStatus> bleAdapterStatus = Rx<BleStatus>(BleStatus.unknown);
   final RxnString connectedDeviceId = RxnString();
   final RxnString connectedDeviceName = RxnString();
@@ -92,7 +95,14 @@ class BleConnectionService extends GetxService {
   @override
   void onReady() {
     super.onReady();
-    unawaited(_autoConnectIfSaved());
+    unawaited(_loadEnabledAndAutoConnect());
+  }
+
+  Future<void> _loadEnabledAndAutoConnect() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool(kBleEnabledKey) ?? true;
+    bleEnabled.value = enabled;
+    if (enabled) await _autoConnectIfSaved();
   }
 
   @override
@@ -178,6 +188,11 @@ class BleConnectionService extends GetxService {
     _intentionalDisconnect = false;
     await _saveDeviceId(deviceId);
 
+    // Tell the foreground-service isolate to connect too so BLE persists when
+    // the app is swiped away (the FG isolate may have started before the user
+    // paired the device and therefore skipped auto-connect).
+    _sendToFgTask({'ble_connect': deviceId});
+
     await _doConnect(deviceId);
   }
 
@@ -188,7 +203,47 @@ class BleConnectionService extends GetxService {
     await _cleanupConnection();
     _targetDeviceId = null;
     _targetDeviceName = null;
+    _sendToFgTask({'ble_disconnect': true});
     _bleWarn('Disconnected (user requested)');
+  }
+
+  /// Enable or disable the entire BLE service (persisted across restarts).
+  ///
+  /// When disabled the connection and scan stop immediately. The saved device
+  /// id is preserved so the service reconnects automatically when re-enabled.
+  /// The foreground-service isolate is notified via IPC so background BLE also
+  /// stops/starts without restarting the foreground service.
+  Future<void> setBleEnabled(bool enabled) async {
+    if (bleEnabled.value == enabled) return;
+    bleEnabled.value = enabled;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(kBleEnabledKey, enabled);
+
+    if (!enabled) {
+      await stopScan();
+      // Soft-stop: pause connection but keep _targetDeviceId for re-enable.
+      _intentionalDisconnect = true;
+      await _cleanupConnection();
+      _bleWarn('BLE service disabled by user');
+    } else {
+      _intentionalDisconnect = false;
+      _bleLog('BLE service enabled by user');
+      await _autoConnectIfSaved();
+    }
+
+    // Notify the foreground-service isolate so background BLE reflects the change.
+    _sendToFgTask({'ble_enabled': enabled});
+  }
+
+  /// Fire-and-forget IPC to the foreground-service isolate.
+  void _sendToFgTask(Map<String, dynamic> data) {
+    if (kIsWeb || Platform.isIOS) return;
+    try {
+      FlutterForegroundTask.sendDataToTask(data);
+    } catch (e) {
+      _bleWarn('sendDataToTask failed: $e');
+    }
   }
 
   /// Optional raw stream hook for custom listeners.
@@ -227,6 +282,7 @@ class BleConnectionService extends GetxService {
   // ── Connection internals ───────────────────────────────────────────────────
 
   Future<void> _autoConnectIfSaved() async {
+    if (!bleEnabled.value) return;
     final prefs = await SharedPreferences.getInstance();
     final savedId = prefs.getString(kBleDevicePrefsKey);
     if (savedId != null && savedId.isNotEmpty) {
@@ -400,6 +456,7 @@ class BleConnectionService extends GetxService {
     bleAdapterStatus.value = status;
     _bleLog('Adapter status → $status');
     if (status == BleStatus.ready &&
+        bleEnabled.value &&
         !isConnected.value &&
         !isConnecting.value &&
         !_intentionalDisconnect &&

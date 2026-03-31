@@ -23,7 +23,7 @@ class SignupView extends GetView<SignupController> {
                   const Icon(Icons.security, color: AppTheme.primary),
                   const SizedBox(width: 8),
                   Text(
-                    'GUARDIAN',
+                    'RAKSHITA',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppTheme.primary,
                           fontWeight: FontWeight.w900,

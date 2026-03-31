@@ -11,6 +11,12 @@ import 'sos_local_notifications.dart';
 /// Checks Firestore for any active SEARCHING SOS the current user hasn't
 /// responded to yet, and opens the alert-incoming screen (+ notification).
 ///
+/// Guards applied (same logic as [SosIncomingWatcher]):
+///   • Not the current user's own SOS.
+///   • User is in `candidateQueue` (if the field exists and is non-empty).
+///   • SOS has not passed its `expiresAt` (if set).
+///   • User has not already responded.
+///
 /// Call on app start and every time the app resumes from background.
 abstract final class SosAlertCheck {
   static bool _running = false;
@@ -68,11 +74,25 @@ abstract final class SosAlertCheck {
         .map((d) => d.data()['sosId']?.toString() ?? '')
         .toSet();
 
-    // 3 — pick the most recent unresponded SOS.
+    // 3 — pick the most recent unresponded SOS that was dispatched to this user.
     for (final doc in candidates) {
       if (respondedIds.contains(doc.id)) continue;
 
       final data = doc.data();
+
+      // ── candidateQueue filter: only show SOS dispatched to this user ──
+      final rawQueue = data['candidateQueue'];
+      if (rawQueue is List && rawQueue.isNotEmpty) {
+        final inQueue = rawQueue.any((e) => e?.toString() == uid);
+        if (!inQueue) continue;
+      }
+
+      // ── expiresAt filter: skip if the SOS has expired ─────────────────
+      final expiresRaw = data['expiresAt'];
+      if (expiresRaw is Timestamp) {
+        if (expiresRaw.toDate().isBefore(DateTime.now())) continue;
+      }
+
       final sosId = doc.id;
       final senderId = data['senderId']?.toString();
       final lat = (data['lat'] as num?)?.toDouble();

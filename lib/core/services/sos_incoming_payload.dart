@@ -26,8 +26,8 @@ class SosIncomingPayload {
     return SosIncomingPayload(
       sosId: s,
       senderId: sid != null && sid.toString().isNotEmpty ? sid.toString() : null,
-      lat: _parseDouble(raw['lat']),
-      lng: _parseDouble(raw['lng']),
+      lat: _parseDouble(raw['lat'] ?? raw['latitude']),
+      lng: _parseDouble(raw['lng'] ?? raw['longitude']),
       senderName: _parseString(raw['sender_name'] ?? raw['senderName']),
     );
   }

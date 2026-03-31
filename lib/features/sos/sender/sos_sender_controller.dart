@@ -53,16 +53,24 @@ class SosSenderController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Read activeSos synchronously — no reactive writes here.
+    final active = _appState.activeSos.value;
+    if (active != null) _sosId = active.id;
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // onReady() is post-frame safe — Rx writes won't conflict with builds.
     final active = _appState.activeSos.value;
     if (active == null) {
-      scheduleMicrotask(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (Get.currentRoute == AppRoutes.sosSender) {
           Get.offAllNamed(AppRoutes.dashboard);
         }
       });
       return;
     }
-    _sosId = active.id;
     _attachSosListener(active.id);
     _attachSosChatListener(active.id);
   }
@@ -155,7 +163,9 @@ class SosSenderController extends GetxController {
     _sosSub?.cancel();
     _sosChatSub?.cancel();
     _appState.activeSos.value = null;
-    Get.offAllNamed(AppRoutes.dashboard);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.offAllNamed(AppRoutes.dashboard);
+    });
   }
 
   Future<void> _loadPrimaryHelper(String? helperUid) async {
@@ -217,9 +227,11 @@ class SosSenderController extends GetxController {
     if (_completed) return;
     _completed = true;
     _appState.activeSos.value = null;
-    if (Get.currentRoute == AppRoutes.sosSender) {
-      Get.offAllNamed(AppRoutes.dashboard);
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.currentRoute == AppRoutes.sosSender) {
+        Get.offAllNamed(AppRoutes.dashboard);
+      }
+    });
   }
 
   @override
@@ -254,7 +266,9 @@ class SosSenderController extends GetxController {
     _sosSub?.cancel();
     _sosChatSub?.cancel();
     _appState.activeSos.value = null;
-    Get.offAllNamed(AppRoutes.dashboard);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.offAllNamed(AppRoutes.dashboard);
+    });
   }
 
   void openChat() {

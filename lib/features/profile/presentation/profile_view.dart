@@ -27,7 +27,7 @@ class ProfileView extends GetView<ProfileController> {
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: AppTheme.primary,
                               fontWeight: FontWeight.w900,
@@ -66,42 +66,21 @@ class ProfileView extends GetView<ProfileController> {
                               // profile header
                               Column(
                                 children: [
-                                  Stack(
-                                    children: [
-                                      Container(
-                                        width: 132,
-                                        height: 132,
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.20), width: 4),
-                                        ),
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.circular(999),
-                                          child: Image.network(
-                                            'https://lh3.googleusercontent.com/aida-public/AB6AXuAXuwMIuhJYTCl0P9i0SI-jmNcfh_BhgWf-wCd8sZhqqRM2-9SudCHB3keIonqKPu_k1J_NLG20JBDei-5a0JYpbvoEOp0hsm3eTyt5oWKUvOd7nbXVAVEsfc78unX1n94d5EqUGGa6fUacO8NuKOLqqi1Y_lkP5vGLFRVgBGgK4p0gwLdKESesur9OO97m0lmqQQlN1fpiYJpC2UU8nl_C7Sp7el5G6cxMpuXMO7C9PE88cr4iOOMHbupyy5zmI1PO53AL-ckWZRFF',
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
+                                  Container(
+                                    width: 132,
+                                    height: 132,
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: AppTheme.primary.withValues(alpha: 0.20), width: 4),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(999),
+                                      child: Image.network(
+                                        'https://lh3.googleusercontent.com/aida-public/AB6AXuAXuwMIuhJYTCl0P9i0SI-jmNcfh_BhgWf-wCd8sZhqqRM2-9SudCHB3keIonqKPu_k1J_NLG20JBDei-5a0JYpbvoEOp0hsm3eTyt5oWKUvOd7nbXVAVEsfc78unX1n94d5EqUGGa6fUacO8NuKOLqqi1Y_lkP5vGLFRVgBGgK4p0gwLdKESesur9OO97m0lmqQQlN1fpiYJpC2UU8nl_C7Sp7el5G6cxMpuXMO7C9PE88cr4iOOMHbupyy5zmI1PO53AL-ckWZRFF',
+                                        fit: BoxFit.cover,
                                       ),
-                                      Positioned(
-                                        right: 0,
-                                        bottom: 0,
-                                        child: InkWell(
-                                          onTap: controller.openEditProfile,
-                                          borderRadius: BorderRadius.circular(999),
-                                          child: Container(
-                                            padding: const EdgeInsets.all(10),
-                                            decoration: BoxDecoration(
-                                              color: AppTheme.primaryContainer,
-                                              borderRadius: BorderRadius.circular(999),
-                                              boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 6))],
-                                            ),
-                                            child: const Icon(Icons.edit, size: 16, color: AppTheme.onPrimaryContainer),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                   const SizedBox(height: 16),
                                   Text(

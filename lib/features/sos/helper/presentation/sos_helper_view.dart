@@ -45,7 +45,7 @@ class SosHelperView extends GetView<SosHelperController> {
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,

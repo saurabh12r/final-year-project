@@ -11,6 +11,7 @@ import '../../../core/services/auth_uid_cache.dart';
 import '../../../core/services/fcm_service.dart';
 import '../../../core/services/fcm_token_service.dart';
 import '../../../core/services/location_service.dart';
+import '../../../core/services/sos_incoming_watcher.dart';
 import '../user_firestore_setup.dart';
 import '../../../routes/app_routes.dart';
 
@@ -160,6 +161,10 @@ class LoginController extends GetxController {
       unawaited(Get.find<LocationService>().startTracking());
     }
     Get.find<AppStateService>().isLoggedIn.value = true;
+    // Start real-time watcher so incoming SOS alerts appear immediately.
+    if (Get.isRegistered<SosIncomingWatcher>()) {
+      Get.find<SosIncomingWatcher>().startWatching();
+    }
     Get.offAllNamed(AppRoutes.dashboard);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<FcmService>()) {

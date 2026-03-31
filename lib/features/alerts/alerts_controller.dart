@@ -19,6 +19,8 @@ class AlertItem {
     required this.statusRaw,
     required this.requestedAt,
     required this.subtitleLine,
+    required this.senderId,
+    required this.helperId,
   });
 
   final String docId;
@@ -27,6 +29,10 @@ class AlertItem {
   final String statusRaw;
   final DateTime requestedAt;
   final String subtitleLine;
+  /// The uid of the person who sent the SOS (from Firestore).
+  final String? senderId;
+  /// The uid of the person who received/helped the SOS (from Firestore).
+  final String? helperId;
 
   String get statusBadge => statusRaw == 'FAILED' ? 'Failed' : 'Completed';
 
@@ -271,7 +277,11 @@ class AlertsController extends GetxController {
       byId[d.id] = d;
     }
 
-    final items = byId.values.map((d) => _docToAlertItem(d, uid)).toList()
+    final items = byId.values
+        .map((d) => _docToAlertItem(d, uid))
+        // Only show records where this user was actually the sender OR the helper.
+        .where((item) => item.senderId == uid || item.helperId == uid)
+        .toList()
       ..sort((a, b) => b.requestedAt.compareTo(a.requestedAt));
 
     _historyItems.assignAll(items);
@@ -285,12 +295,14 @@ class AlertsController extends GetxController {
     final sosId = data['sosId'] as String? ?? '';
     final type = data['type'] as String?;
     final senderId = data['senderId'] as String?;
+    final helperId = data['helperId'] as String?;
     final bool isSent;
     if (type == 'SENT') {
       isSent = true;
     } else if (type == 'RECEIVED') {
       isSent = false;
     } else {
+      // Fall back to comparing senderId field.
       isSent = senderId == uid;
     }
 
@@ -318,7 +330,7 @@ class AlertsController extends GetxController {
       }
     }
     if (subtitle.isEmpty) {
-      subtitle = isSent ? 'SOS you sent' : 'SOS you received';
+      subtitle = isSent ? 'SOS you sent' : 'SOS you helped with';
     }
 
     return AlertItem(
@@ -328,6 +340,8 @@ class AlertsController extends GetxController {
       statusRaw: status,
       requestedAt: req,
       subtitleLine: subtitle,
+      senderId: senderId,
+      helperId: helperId,
     );
   }
 

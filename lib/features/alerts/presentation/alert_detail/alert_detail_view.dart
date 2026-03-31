@@ -42,7 +42,7 @@ class AlertDetailView extends GetView<AlertDetailController> {
                       ),
                       const Spacer(),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: AppTheme.primary,
                           fontWeight: FontWeight.w900,
@@ -180,6 +180,7 @@ class _MapHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 240,
       decoration: BoxDecoration(
         color: AppTheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
@@ -318,29 +319,87 @@ class _IncidentOverviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Obx(() => Text(controller.statusChipLabel)),
+          // Status chip
+          Obx(() => Text(controller.statusChipLabel,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.4,
+              color: controller.statusIsFailed ? AppTheme.primary : AppTheme.tertiary,
+            ),
+          )),
+          const SizedBox(height: 12),
+
+          // Headline
+          Obx(() => Text(controller.headline,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              fontSize: 20,
+            ),
+          )),
           const SizedBox(height: 16),
 
-          Obx(() => Text(controller.headline)),
-          const SizedBox(height: 8),
+          // ── Incident Location row ─────────────────────────────────
+          Obx(() {
+            final ll = controller.incidentLatLng;
+            final hasLoc = ll.lat != null && ll.lng != null;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.location_on, color: AppTheme.primary, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'INCIDENT LOCATION',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2.4,
+                          color: AppTheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      if (!hasLoc)
+                        Text(
+                          'Location not available',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppTheme.onSurfaceVariant,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        )
+                      else ...[
+                        _LatLngRow(label: 'Lat', value: ll.lat!),
+                        const SizedBox(height: 4),
+                        _LatLngRow(label: 'Lng', value: ll.lng!),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }),
 
-          Obx(() => Text(controller.description)),
-
-          /// ❌ REMOVED Spacer (CRASH FIX)
           const SizedBox(height: 20),
-
-          Container(height: 1, color: Colors.grey),
+          Container(height: 1, color: AppTheme.outlineVariant.withValues(alpha: 0.20)),
           const SizedBox(height: 16),
 
           SizedBox(
             height: 56,
             width: double.infinity,
             child: Obx(
-                  () => ElevatedButton(
-                onPressed: controller.canOpenChat
-                    ? controller.openChatFromDetail
-                    : null,
-                child: const Text("VIEW ARCHIVED CHAT"),
+              () => ElevatedButton(
+                onPressed: controller.canOpenChat ? controller.openChatFromDetail : null,
+                child: const Text('VIEW ARCHIVED CHAT'),
               ),
             ),
           ),
@@ -622,3 +681,41 @@ class _PersonRow extends StatelessWidget {
   }
 }
 
+class _LatLngRow extends StatelessWidget {
+  const _LatLngRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+              color: AppTheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppTheme.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+}

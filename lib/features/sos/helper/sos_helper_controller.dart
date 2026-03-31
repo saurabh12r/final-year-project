@@ -64,13 +64,24 @@ class SosHelperController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Resolve the SOS ID first — pure read, no reactive writes.
     _resolveSosId();
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // onReady() is called via addPostFrameCallback — safe to change Rx values
+    // and navigate without triggering "setState() called during build".
     if (sosId.value.isEmpty) {
       Get.snackbar('SOS', 'Missing SOS');
-      Get.offAllNamed(AppRoutes.dashboard);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.offAllNamed(AppRoutes.dashboard);
+      });
       return;
     }
 
+    // Safe to write Rx values here — first frame is already committed.
     _appState.activeSos.value = ActiveSos(id: sosId.value, role: SosRole.helper);
 
     final uid = _auth.currentUser?.uid;
@@ -377,7 +388,9 @@ class SosHelperController extends GetxController {
           isTerminal.value = true;
           _appState.activeSos.value = null;
           _sosService?.stopHelperAssignmentWatch();
-          Get.offAllNamed(AppRoutes.dashboard);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Get.offAllNamed(AppRoutes.dashboard);
+          });
           return;
         } catch (e, st) {
           debugPrint('markResolved attempt $attempt: $e\n$st');
@@ -394,11 +407,19 @@ class SosHelperController extends GetxController {
   }
 
   void _exitHelperFlow(String message) {
+    if (isTerminal.value) return; // already exiting, avoid duplicate nav
     isTerminal.value = true;
     _appState.activeSos.value = null;
     _sosService?.stopHelperAssignmentWatch();
     Get.snackbar('SOS', message);
-    Get.offAllNamed(AppRoutes.dashboard);
+    // Defer navigation to the next frame — Firestore listeners can fire
+    // mid-build and a synchronous Get.offAllNamed here causes
+    // "setState() called during build" in nested Obx widgets.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.currentRoute != AppRoutes.dashboard) {
+        Get.offAllNamed(AppRoutes.dashboard);
+      }
+    });
   }
 
   @override

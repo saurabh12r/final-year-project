@@ -17,12 +17,16 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseCtrl;
   late final Animation<double> _pulseAnim;
+  bool _mounted = false;
+  final RxString _searchQuery = ''.obs;
+  final TextEditingController _searchCtrl = TextEditingController();
 
   BleConnectionService get _ble => Get.find<BleConnectionService>();
 
   @override
   void initState() {
     super.initState();
+    _mounted = true;
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -32,13 +36,15 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
     );
     // Start scan when sheet opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _ble.startScan();
+      if (_mounted) _ble.startScan();
     });
   }
 
   @override
   void dispose() {
+    _mounted = false;
     _pulseCtrl.dispose();
+    _searchCtrl.dispose();
     super.dispose();
   }
 
@@ -66,9 +72,10 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 32,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           // ── Drag handle ────────────────────────────────────────────────
           const SizedBox(height: 12),
           Container(
@@ -119,7 +126,16 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
             final adapterStatus = _ble.bleAdapterStatus.value;
             final error = _ble.scanError.value;
             final scanning = _ble.isScanning.value;
-            final devices = _ble.scannedDevices;
+            final allDevices = _ble.scannedDevices;
+            
+            final query = _searchQuery.value.trim().toLowerCase();
+            final devices = query.isEmpty
+                ? allDevices
+                : allDevices.where((d) {
+                    final name = d.name.toLowerCase();
+                    final id = d.id.toLowerCase();
+                    return name.contains(query) || id.contains(query);
+                  }).toList();
 
             // ── Bluetooth off ───────────────────────────────────────────
             final bool btOff = adapterStatus == BleStatus.poweredOff ||
@@ -188,17 +204,20 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
                       children: [
                         AnimatedBuilder(
                           animation: _pulseAnim,
-                          builder: (_, __) => Opacity(
-                            opacity: _pulseAnim.value,
-                            child: const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.primary,
+                          builder: (_, __) {
+                            if (!_mounted) return const SizedBox.shrink();
+                            return Opacity(
+                              opacity: _pulseAnim.value,
+                              child: const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppTheme.primary,
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         ),
                         const SizedBox(width: 12),
                         Text(
@@ -257,7 +276,49 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
                   ),
 
                 // Device list
-                if (devices.isNotEmpty)
+                if (allDevices.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: TextField(
+                      key: const ValueKey('ble_search_field'),
+                      controller: _searchCtrl,
+                      onChanged: (val) => _searchQuery.value = val,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
+                      decoration: InputDecoration(
+                        hintText: 'Filter by name or device ID...',
+                        hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppTheme.onSurfaceVariant.withValues(alpha: 0.5),
+                            ),
+                        prefixIcon: const Icon(Icons.search, color: AppTheme.onSurfaceVariant, size: 20),
+                        suffixIcon: _searchQuery.value.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, color: AppTheme.onSurfaceVariant, size: 20),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  _searchQuery.value = '';
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: AppTheme.surfaceContainerHighest.withValues(alpha: 0.2),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                      ),
+                    ),
+                  ),
+
+                if (devices.isEmpty && allDevices.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      'No devices match your search.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppTheme.onSurfaceVariant),
+                    ),
+                  )
+                else if (devices.isNotEmpty)
                   ConstrainedBox(
                     constraints: BoxConstraints(
                       maxHeight: MediaQuery.of(context).size.height * 0.4,
@@ -278,7 +339,7 @@ class _BleScanBottomSheetState extends State<BleScanBottomSheet>
             );
           }),
         ],
-      ),
+      )),
     );
   }
 }

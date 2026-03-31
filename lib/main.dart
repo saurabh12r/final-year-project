@@ -17,6 +17,7 @@ import 'core/services/fcm_service.dart' show FcmService, firebaseMessagingBackgr
 import 'core/services/location_service.dart';
 import 'core/services/safety_foreground_service.dart';
 import 'core/services/sos_alert_check.dart';
+import 'core/services/sos_incoming_watcher.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
@@ -75,14 +76,14 @@ class _GuardianAppState extends State<GuardianApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       SafetyForegroundService.ensureInitialized();
-      if (Get.isRegistered<FcmService>()) {
-        unawaited(Get.find<FcmService>().init());
-      }
-      // If already logged in (app restart), kick off location immediately.
+      // FcmService initializes itself automatically on Get.put via onInit()
+      
+      // If already logged in (app restart), kick off location + watcher immediately.
       final appState =
           Get.isRegistered<AppStateService>() ? Get.find<AppStateService>() : null;
       if (appState?.isLoggedIn.value == true) {
         _startTracking();
+        _startIncomingWatcher();
       }
     });
   }
@@ -100,6 +101,8 @@ class _GuardianAppState extends State<GuardianApp> with WidgetsBindingObserver {
           Get.isRegistered<AppStateService>() ? Get.find<AppStateService>() : null;
       if (appState?.isLoggedIn.value == true) {
         unawaited(SosAlertCheck.run());
+        // Re-attach the real-time watcher in case it dropped.
+        _startIncomingWatcher();
       }
     }
   }
@@ -110,6 +113,12 @@ class _GuardianAppState extends State<GuardianApp> with WidgetsBindingObserver {
     }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       unawaited(SafetyForegroundService.start());
+    }
+  }
+
+  static void _startIncomingWatcher() {
+    if (Get.isRegistered<SosIncomingWatcher>()) {
+      Get.find<SosIncomingWatcher>().startWatching();
     }
   }
 

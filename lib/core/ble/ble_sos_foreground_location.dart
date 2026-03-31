@@ -11,70 +11,71 @@ import '../services/auth_uid_cache.dart';
 
 /// Writes live location to `users/{uid}` from the foreground-task isolate.
 ///
-/// Uses the same stream + throttle logic as the main-isolate [LocationService]:
-/// distance filter 10 m, min 8 s between writes, min 12 m movement.
+/// Uses [Geolocator.getCurrentPosition] (one-shot, no Activity required) driven
+/// by the task handler's `onRepeatEvent` tick.  The stream API is intentionally
+/// avoided because it requires Android Activity context that is unavailable
+/// inside a foreground-service isolate.
 final class BleSosForegroundLocation {
   BleSosForegroundLocation._();
 
-  static final BleSosForegroundLocation instance = BleSosForegroundLocation._();
+  static final BleSosForegroundLocation instance =
+      BleSosForegroundLocation._();
 
-  StreamSubscription<Position>? _positionSub;
-  DateTime? _lastWriteAt;
+  bool _active = false;
   Position? _lastSyncedPosition;
+  DateTime? _lastWriteAt;
 
   static const Duration _minWriteInterval = Duration(seconds: 30);
   static const double _minDistanceMeters = 15.0;
 
+  // ── Lifecycle ──────────────────────────────────────────────────────────────
+
   Future<void> start() async {
-    await stop();
+    _active = true;
     await _ensureFirebase();
 
     if (!await _ensureLocationPermission()) {
-      debugPrint('[Location][FG] permission not granted');
+      debugPrint('[Location][FG] permission not granted — skipping');
       return;
     }
 
-    _positionSub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 15,
-      ),
-    ).listen(
-      (pos) async => _pushIfNeeded(pos),
-      onError: (Object e, StackTrace st) {
-        debugPrint('[Location][FG] stream error: $e\n$st');
-      },
-    );
-    debugPrint('[Location][FG] stream started');
+    // Do an immediate first fix so there is no 30-second gap at startup.
+    await updateNow();
+    debugPrint('[Location][FG] started (timer-driven mode)');
   }
 
   Future<void> stop() async {
-    await _positionSub?.cancel();
-    _positionSub = null;
+    _active = false;
     _lastWriteAt = null;
     _lastSyncedPosition = null;
+    debugPrint('[Location][FG] stopped');
   }
 
-  Future<void> _ensureFirebase() async {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    }
-  }
+  /// Called by [_SafetyForegroundTaskHandler.onRepeatEvent] every 30 s.
+  Future<void> updateNow() async {
+    if (!_active) return;
 
-  Future<String?> _resolveUid() async {
-    final cached = await AuthUidCache.getUid();
-    if (cached != null && cached.isNotEmpty) return cached;
+    Position pos;
     try {
-      return FirebaseAuth.instance.currentUser?.uid;
-    } catch (e) {
-      return null;
+      pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
+      );
+    } catch (e, st) {
+      debugPrint('[Location][FG] getCurrentPosition failed: $e\n$st');
+      return;
     }
+
+    await _pushIfNeeded(pos);
   }
+
+  // ── Write to Firestore ─────────────────────────────────────────────────────
 
   Future<void> _pushIfNeeded(Position pos) async {
     final now = DateTime.now();
-    final tooSoon =
-        _lastWriteAt != null && now.difference(_lastWriteAt!) < _minWriteInterval;
+    final tooSoon = _lastWriteAt != null &&
+        now.difference(_lastWriteAt!) < _minWriteInterval;
     if (tooSoon && !_hasMovedEnough(pos)) return;
 
     final uid = await _resolveUid();
@@ -92,7 +93,7 @@ final class BleSosForegroundLocation {
         '[Location][FG] updated (lat=${pos.latitude}, lng=${pos.longitude})',
       );
     } catch (e, st) {
-      debugPrint('[Location][FG] write failed: $e\n$st');
+      debugPrint('[Location][FG] Firestore write failed: $e\n$st');
     }
   }
 
@@ -108,6 +109,25 @@ final class BleSosForegroundLocation {
         _minDistanceMeters;
   }
 
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  Future<void> _ensureFirebase() async {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform);
+    }
+  }
+
+  Future<String?> _resolveUid() async {
+    final cached = await AuthUidCache.getUid();
+    if (cached != null && cached.isNotEmpty) return cached;
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<bool> _ensureLocationPermission() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) return false;
@@ -118,6 +138,7 @@ final class BleSosForegroundLocation {
       return geo != LocationPermission.denied &&
           geo != LocationPermission.deniedForever;
     } catch (e) {
+      debugPrint('[Location][FG] permission check failed: $e');
       return false;
     }
   }

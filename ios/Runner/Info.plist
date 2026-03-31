@@ -51,5 +51,10 @@
 	<string>Guardian uses Bluetooth to find and connect to your safety device.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Guardian uses Bluetooth to find and connect to your safety device.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

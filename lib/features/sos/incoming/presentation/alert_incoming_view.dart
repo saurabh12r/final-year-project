@@ -31,19 +31,20 @@ class AlertIncomingView extends GetView<AlertIncomingController> {
               ),
             ),
           ),
-          SafeArea(
-            child: Column(
-              children: [
-                Container(
-                  height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  color: const Color(0xFF131313),
+          Positioned.fill(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    color: const Color(0xFF131313),
                   child: Row(
                     children: [
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -398,6 +399,7 @@ class AlertIncomingView extends GetView<AlertIncomingController> {
                   ),
                 ),
               ],
+              ),
             ),
           ),
         ],

@@ -199,15 +199,51 @@ class AlertDetailController extends GetxController {
   }
 
   String get description {
-    final loc = _formatLocation(sosData.value?['senderLocation']);
     final st = _status ?? '';
     if (st == 'FAILED') {
       return 'No helper was assigned before this SOS closed. You can try again from the dashboard when safe.';
     }
-    if (loc != null && loc.isNotEmpty) {
-      return 'Last known sender location (lat, lng): $loc';
-    }
     return 'SOS event details from your history.';
+  }
+
+  /// Human-readable incident location for the detail card.
+  /// Returns (lat, lng) strings for the detail card, or nulls if unavailable.
+  ({String? lat, String? lng}) get incidentLatLng {
+    final d = sosData.value;
+    if (d == null) return (lat: null, lng: null);
+
+    // Try nested senderLocation map first.
+    final sLoc = d['senderLocation'];
+    if (sLoc is Map) {
+      final la = sLoc['lat'];
+      final ln = sLoc['lng'];
+      if (la is num && ln is num) {
+        return (
+          lat: la.toStringAsFixed(5),
+          lng: ln.toStringAsFixed(5),
+        );
+      }
+    }
+
+    // Try GeoPoint.
+    if (sLoc is GeoPoint) {
+      return (
+        lat: sLoc.latitude.toStringAsFixed(5),
+        lng: sLoc.longitude.toStringAsFixed(5),
+      );
+    }
+
+    // Try top-level lat / lng fields (written by createSosRequest).
+    final lat = d['lat'];
+    final lng = d['lng'];
+    if (lat is num && lng is num) {
+      return (
+        lat: lat.toStringAsFixed(5),
+        lng: lng.toStringAsFixed(5),
+      );
+    }
+
+    return (lat: null, lng: null);
   }
 
   String get durationLabel {

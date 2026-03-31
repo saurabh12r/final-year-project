@@ -27,26 +27,12 @@ class AlertsListView extends GetView<AlertsController> {
                       const Icon(Icons.security, color: AppTheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'GUARDIAN',
+                        'RAKSHITA',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: AppTheme.primary,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 3.0,
                             ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppTheme.outlineVariant),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          'https://lh3.googleusercontent.com/aida-public/AB6AXuAPBeyXU6-xd3xkpnmSMfYrKGvjfSwN8JCMlFL7UORfTZGBFDNCpX2p8xexIP5O3Ds20KstgG6DElBgBPbL8ipRVsTCcCF0MGCbd87du0cOQTdugpesU7kJENmcyrNfFmjdpupyP2_EiF6o6faKY1eBxBR_CX2d-dqRJXvHnnLeMNm6ILHa85lDBJgnxjlJgvEMsRWgUaWoCcTjBK1FTCNCHKDBAi-ksm76IiPr0RRZcUXbrnbfXD_84aHMOeyX7O8adG3Ksy4p7L_A',
-                          fit: BoxFit.cover,
-                        ),
                       ),
                     ],
                   ),
@@ -125,40 +111,48 @@ class AlertsListView extends GetView<AlertsController> {
                                       const SizedBox(height: 16),
                                       Row(
                                         children: [
-                                          InkWell(
-                                            onTap: controller.openActiveSosFlow,
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius: BorderRadius.circular(999),
-                                              ),
-                                              child: Text(
-                                                active.isSender ? 'OPEN SOS' : 'OPEN HELP',
-                                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                      color: AppTheme.onPrimaryContainer,
-                                                      fontWeight: FontWeight.w900,
-                                                      letterSpacing: 1.2,
-                                                    ),
+                                          Flexible(
+                                            child: InkWell(
+                                              onTap: controller.openActiveSosFlow,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius: BorderRadius.circular(999),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    active.isSender ? 'OPEN SOS' : 'OPEN HELP',
+                                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                          color: AppTheme.onPrimaryContainer,
+                                                          fontWeight: FontWeight.w900,
+                                                          letterSpacing: 0.8,
+                                                        ),
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 12),
-                                          InkWell(
-                                            onTap: controller.openActiveSosFlow,
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                                              decoration: BoxDecoration(
-                                                color: Colors.black.withValues(alpha: 0.20),
-                                                borderRadius: BorderRadius.circular(999),
-                                              ),
-                                              child: Text(
-                                                'VIEW STATUS',
-                                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                      color: Colors.white,
-                                                      fontWeight: FontWeight.w900,
-                                                      letterSpacing: 1.2,
-                                                    ),
+                                          const SizedBox(width: 10),
+                                          Flexible(
+                                            child: InkWell(
+                                              onTap: controller.openActiveSosFlow,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black.withValues(alpha: 0.20),
+                                                  borderRadius: BorderRadius.circular(999),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    'VIEW STATUS',
+                                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                                          color: Colors.white,
+                                                          fontWeight: FontWeight.w900,
+                                                          letterSpacing: 0.8,
+                                                        ),
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),

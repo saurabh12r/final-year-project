@@ -11,7 +11,10 @@ import '../../core/services/fcm_service.dart';
 import '../../core/services/fcm_token_service.dart';
 import '../../core/services/location_service.dart';
 import '../../core/services/safety_foreground_service.dart';
+import '../../core/services/sos_alert_check.dart';
+import '../../core/services/sos_incoming_watcher.dart';
 import '../../routes/app_routes.dart';
+import 'login/login_controller.dart';
 import 'user_firestore_setup.dart';
 
 class AuthController extends GetxController {
@@ -24,8 +27,14 @@ class AuthController extends GetxController {
 
   final isLoading = false.obs;
 
+  /// Countdown timer for resend OTP (seconds remaining).
+  final RxInt resendCountdown = 60.obs;
+  final RxBool canResend = false.obs;
+  Timer? _resendTimer;
+
   final otpDigits = List.generate(6, (_) => ''.obs);
   final otpFocusNodes = List.generate(6, (_) => FocusNode());
+  final otpControllers = List.generate(6, (_) => TextEditingController());
 
   /// E.164 from login OTP flow (e.g. +91xxxxxxxxxx). Empty for signup mock flow.
   String phoneE164 = '';
@@ -45,14 +54,49 @@ class AuthController extends GetxController {
       if (p is String) phoneE164 = p;
       if (v is String) verificationId = v;
     }
+    _startResendTimer();
   }
 
   @override
   void onClose() {
+    _resendTimer?.cancel();
     for (final n in otpFocusNodes) {
       n.dispose();
     }
+    for (final c in otpControllers) {
+      c.dispose();
+    }
     super.onClose();
+  }
+
+  void _startResendTimer() {
+    resendCountdown.value = 60;
+    canResend.value = false;
+    _resendTimer?.cancel();
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (resendCountdown.value <= 1) {
+        t.cancel();
+        resendCountdown.value = 0;
+        canResend.value = true;
+      } else {
+        resendCountdown.value--;
+      }
+    });
+  }
+
+  Future<void> resendOtp() async {
+    if (!canResend.value || isLoading.value) return;
+    if (phoneE164.isEmpty) {
+      Get.snackbar('Error', 'Phone number missing');
+      return;
+    }
+    // Reuse LoginController's sendOtp to send a fresh OTP.
+    if (Get.isRegistered<LoginController>()) {
+      _startResendTimer();
+      await Get.find<LoginController>().sendOtp(phoneE164);
+    } else {
+      Get.snackbar('Error', 'Could not resend OTP. Go back and try again.');
+    }
   }
 
   void toSignup() => Get.toNamed(AppRoutes.signup);
@@ -71,12 +115,14 @@ class AuthController extends GetxController {
       await Future<void>.delayed(const Duration(milliseconds: 350));
       isLoading.value = false;
       _startTracking();
+      _startIncomingWatcher();
       _appState.isLoggedIn.value = true;
       Get.offAllNamed(AppRoutes.dashboard);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (Get.isRegistered<FcmService>()) {
           Get.find<FcmService>().processPendingNotification();
         }
+        unawaited(SosAlertCheck.run());
       });
       return;
     }
@@ -133,12 +179,14 @@ class AuthController extends GetxController {
       }
 
       _startTracking();
+      _startIncomingWatcher();
       _appState.isLoggedIn.value = true;
       Get.offAllNamed(AppRoutes.dashboard);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (Get.isRegistered<FcmService>()) {
           Get.find<FcmService>().processPendingNotification();
         }
+        unawaited(SosAlertCheck.run());
       });
     } on FirebaseAuthException catch (e) {
       Get.snackbar('Error', e.message ?? 'Verification failed');
@@ -159,6 +207,14 @@ class AuthController extends GetxController {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       SafetyForegroundService.ensureInitialized();
       unawaited(SafetyForegroundService.start());
+    }
+  }
+
+  /// Starts the real-time Firestore watcher so incoming SOS alerts are
+  /// delivered immediately after the user logs in.
+  void _startIncomingWatcher() {
+    if (Get.isRegistered<SosIncomingWatcher>()) {
+      Get.find<SosIncomingWatcher>().startWatching();
     }
   }
 }

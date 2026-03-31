@@ -29,7 +29,7 @@ bool _initialized = false;
 class SosLocalNotifications {
   SosLocalNotifications._();
 
-  static Future<void> init() async {
+  static Future<void> init({bool isBackground = false}) async {
     if (_initialized) return;
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -65,24 +65,31 @@ class SosLocalNotifications {
     );
 
     await _ensureAndroidChannel();
-    await _requestAndroidPostPermissionIfNeeded();
 
-    // Check if app was cold-started from a notification tap or action.
-    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
-    if (launchDetails?.didNotificationLaunchApp ?? false) {
-      final r = launchDetails!.notificationResponse;
-      if (r != null) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _onNotificationResponse(r);
-        });
+    if (!isBackground) {
+      await _requestAndroidPostPermissionIfNeeded();
+
+      // Check if app was cold-started from a notification tap or action.
+      try {
+        final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+        if (launchDetails?.didNotificationLaunchApp ?? false) {
+          final r = launchDetails!.notificationResponse;
+          if (r != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _onNotificationResponse(r);
+            });
+          }
+        }
+      } catch (e) {
+        debugPrint('getNotificationAppLaunchDetails error: $e');
       }
-    }
 
-    // Fallback: if a background ACCEPT wrote a pending nav (e.g. older Android quirks),
-    // pick it up and navigate to the helper screen.
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _consumePendingHelperNav();
-    });
+      // Fallback: if a background ACCEPT wrote a pending nav (e.g. older Android quirks),
+      // pick it up and navigate to the helper screen.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _consumePendingHelperNav();
+      });
+    }
 
     _initialized = true;
   }
@@ -104,15 +111,19 @@ class SosLocalNotifications {
   }
 
   static Future<void> _requestAndroidPostPermissionIfNeeded() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    await android?.requestNotificationsPermission();
-    await android?.requestFullScreenIntentPermission();
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await android?.requestNotificationsPermission();
+      await android?.requestFullScreenIntentPermission();
+    } catch (e) {
+      debugPrint('Skipped/Failed permission request: $e');
+    }
   }
 
   /// Show SOS alert with ACCEPT / DECLINE buttons and full SOS details.
-  static Future<void> showSosAlert(SosIncomingPayload payload) async {
-    await init();
+  static Future<void> showSosAlert(SosIncomingPayload payload, {bool isBackground = false}) async {
+    await init(isBackground: isBackground);
 
     final name = payload.senderName?.trim().isNotEmpty == true
         ? payload.senderName!.trim()
@@ -251,6 +262,12 @@ Future<void> _dispatchNotificationResponse(
       debugPrint('SOS notification: missing payload');
       return;
     }
+
+    // Explicitly remove the notification from the system tray
+    final id = payload.sosId.hashCode & 0x7fffffff;
+    try {
+      await _plugin.cancel(id: id);
+    } catch (_) {}
 
     final actionId = response.actionId?.trim();
 
