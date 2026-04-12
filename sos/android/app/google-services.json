@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "542556610054",
+    "project_id": "sos-emergency-app-a7bca",
+    "storage_bucket": "sos-emergency-app-a7bca.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:542556610054:android:99a029db829b4ac544ad87",
+        "android_client_info": {
+          "package_name": "com.example.sos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWkP2bejF-xW4hu0t8Ohv7s7VRK7pSt9I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

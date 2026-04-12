@@ -1,0 +1,64 @@
+// Merge the `match /chats/{chatId}` block below into your existing Firestore rules.
+// This file is not a complete ruleset: other collections (`users`, `sos_requests`, …) must remain governed by your project rules.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function chatDoc(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data;
+    }
+
+    function sosRequest(chatId) {
+      return get(/databases/$(database)/documents/sos_requests/$(chatId)).data;
+    }
+
+    /// 1:1 and SOS group chats under `chats/` (see `SosChatService`, `DirectChatService`).
+    match /chats/{chatId} {
+      allow read: if signedIn() && (
+        request.auth.uid in resource.data.participants ||
+        (exists(/databases/$(database)/documents/sos_requests/$(chatId)) &&
+          (sosRequest(chatId).senderId == request.auth.uid ||
+            sosRequest(chatId).primaryHelperId == request.auth.uid))
+      );
+
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasAll(['participants', 'createdAt', 'lastMessage', 'lastTimestamp']) &&
+        request.resource.data.participants is list &&
+        request.auth.uid in request.resource.data.participants &&
+        (
+          (request.resource.data.participants.size() == 2) ||
+          (request.resource.data.participants.size() == 1 &&
+            exists(/databases/$(database)/documents/sos_requests/$(chatId)) &&
+            sosRequest(chatId).senderId == request.auth.uid)
+        );
+
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.participants ||
+        (exists(/databases/$(database)/documents/sos_requests/$(chatId)) &&
+          sosRequest(chatId).primaryHelperId == request.auth.uid)
+      );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if signedIn() &&
+          request.auth.uid in chatDoc(chatId).participants;
+
+        /// Block new messages when SOS chat is resolved/closed (`chats/{sosId}.status`).
+        /// Direct 1:1 chats usually omit `status` (treated as open).
+        allow create: if signedIn() &&
+          request.resource.data.keys().hasAll(['text', 'senderId', 'timestamp']) &&
+          request.auth.uid == request.resource.data.senderId &&
+          request.auth.uid in chatDoc(chatId).participants &&
+          (chatDoc(chatId).status == null || chatDoc(chatId).status == 'active');
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}
