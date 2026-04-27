@@ -177,7 +177,7 @@ The system uses **geospatial querying (Haversine), FCM push notifications, and a
 
 | BLE Scan & Connect |
 |:---:|
-| ![BLE Scan](assets/screen_ble_scan.jpeg) |
+| <img src="assets/screen_ble_scan.jpeg" width="240" alt="BLE Scan"> |
 
 ---
 
