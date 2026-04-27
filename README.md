@@ -1,540 +1,412 @@
-# 🛡️ SAHAYA-NET — Women Safety SOS Application
+<div align="center">
 
-> **Guardian** is a real-time, community-powered emergency response platform built for women's safety. When a user triggers an SOS, the system instantly identifies nearby volunteers, notifies them in batches, creates an emergency group chat, and tracks the entire lifecycle of the response — all in real time.
+<h1>🛡️ Sahaya-Net</h1>
+<p><strong>A real-time women safety SOS platform — Flutter · Firebase · ESP32 BLE wearable</strong></p>
 
----
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%7C%20FCM%20%7C%20Auth-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
+[![TypeScript](https://img.shields.io/badge/Cloud%20Functions-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://www.android.com)
+[![Arduino](https://img.shields.io/badge/Hardware-ESP32--C3-00979D?logo=arduino&logoColor=white)](https://www.arduino.cc)
+[![License](https://img.shields.io/badge/License-Private-red)](#)
 
-## 📋 Table of Contents
-
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Architecture](#architecture)
-- [Firestore Database Schema](#firestore-database-schema)
-- [Cloud Functions](#cloud-functions)
-- [Flutter App — Features & Screens](#flutter-app--features--screens)
-- [Core Services](#core-services)
-- [App Navigation](#app-navigation)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Firebase Setup](#firebase-setup)
-  - [Backend (Cloud Functions)](#backend-cloud-functions)
-  - [Flutter App](#flutter-app)
-- [Environment & Configuration](#environment--configuration)
-- [Security Rules](#security-rules)
-- [Contributing](#contributing)
-- [License](#license)
+</div>
 
 ---
 
-## Overview
+## 🚀 Highlights
 
-**SAHAYA-NET** (code-named **Guardian**) is a full-stack emergency SOS application designed to connect people in danger with nearby volunteers in real time. The system uses a **batch-based matching strategy** (inspired by Uber's dispatching model) to minimize response time and maximize reliability.
-
-### How It Works
-
-1. 🚨 **User triggers SOS** — via button tap, hardware trigger, or Bluetooth device.
-2. 📍 **System locates nearby users** — using geolocation + Firestore geo queries.
-3. 📲 **Batch FCM notifications** — 3 nearby users notified at a time; 15–20 second timeout per batch.
-4. ✅ **First ACCEPT wins** — helper is assigned, all other notifications stopped.
-5. 💬 **Emergency group chat created** — 6-hour time-limited encrypted chat between sender & helper.
-6. 📊 **SOS history logged** — every event recorded for accountability.
+- ⚡ Real-time SOS dispatch with **< 5 s response latency**
+- 🎯 Sequential nearest-helper matching with automatic 60-second timeout fallback
+- 📡 BLE wearable button — trigger SOS even when the phone is pocketed
+- 🔒 Race-condition-safe Firestore transactions prevent double-acceptance
+- 🔋 Background-safe foreground service keeps BLE + GPS alive on Android
 
 ---
 
-## Key Features
+## 📖 Description
 
-| Feature | Description |
+**Sahaya-Net** is a full-stack women safety application that lets a person in distress send a real-time SOS alert automatically routed to the nearest available community member.
+
+The system uses **geospatial querying (Haversine), FCM push notifications, and a sequential helper-matching engine** to connect the sender with a live helper within seconds. A custom **XIAO ESP32-C3 BLE wearable** (embedded inside a wristwatch casing) lets the user silently trigger an SOS without even taking out their phone.
+
+---
+
+## ✨ Features
+
+| # | Feature | Detail |
+|---|---|---|
+| 1 | 🚨 **One-tap SOS** | Sends live GPS co-ordinates to Firestore instantly |
+| 2 | 🔍 **Sequential Matching** | Ranks up to 10 nearest helpers (50 km radius), notifies one-by-one |
+| 3 | ⏱️ **60-s Timeout Queue** | Cloud Task auto-advances to next helper on no response |
+| 4 | 📲 **FCM Push Alerts** | Actionable ACCEPT / DECLINE notifications in all app states |
+| 5 | 💬 **Emergency Group Chat** | Auto-created 6-hour time-limited chat between sender & helper |
+| 6 | 📍 **Continuous Location Sync** | Background GPS throttled to ≥ 30 s or ≥ 15 m movement |
+| 7 | 🔵 **BLE Wearable Trigger** | XIAO ESP32-C3 watch sends `"1"` over GATT → silent SOS |
+| 8 | 🔔 **Local Notifications** | Rich actionable alerts even when app is terminated |
+| 9 | 🔐 **Phone OTP Auth** | Firebase Auth with country-code picker |
+| 10 | 📜 **Alert History** | Full log of past sent and received SOS events |
+| 11 | 🕐 **Auto-Expiry & Cleanup** | Scheduled functions expire stale requests, lock chats, purge old history |
+
+---
+
+## 🛠️ Tech Stack
+
+### 📱 Mobile — Flutter (Android)
+
+| Package | Purpose |
 |---|---|
-| 🚨 **One-tap SOS** | Instantly broadcasts an emergency alert |
-| 📍 **Real-time Location Tracking** | Continuous background GPS tracking |
-| 🔔 **FCM Push Notifications** | Foreground, background & terminated state notifications |
-| 👥 **Batch Volunteer Matching** | Uber-like dispatch — 3 nearest helpers notified at once |
-| 💬 **Emergency Group Chat** | Temporary, time-locked 6-hour encrypted chat room |
-| 📜 **Alert History** | Full SOS history for both senders and helpers |
-| 🔵 **BLE Hardware Trigger** | Trigger SOS via Bluetooth Low Energy wearable device |
-| 🔕 **Foreground Service** | Persistent background service on Android to prevent kill |
-| 👤 **User Profile & Contacts** | Emergency contacts management |
-| 🌍 **Auto Locale** | Country-code-aware phone number input |
-| 🔒 **Authentication** | Phone + OTP-based Firebase Auth |
+| `flutter` + `get` | UI framework + reactive state, DI, routing |
+| `firebase_auth` | Phone OTP authentication |
+| `cloud_firestore` | Real-time database & transactions |
+| `firebase_messaging` | FCM push delivery |
+| `flutter_reactive_ble` | BLE scan, connect, GATT characteristic notify |
+| `flutter_foreground_task` | Android foreground service (BLE + GPS persistence) |
+| `flutter_local_notifications` | Actionable local notifications |
+| `geolocator` | High-accuracy GPS streaming |
+| `google_fonts` | Custom typography |
 
----
+### ☁️ Backend — Firebase Cloud Functions (TypeScript)
 
-## Tech Stack
-
-### 📱 Frontend — Flutter App (`/sos`)
-
-| Technology | Package | Version |
+| Function | Trigger | Purpose |
 |---|---|---|
-| Framework | Flutter (Dart) | SDK `^3.9.2` |
-| State Management | GetX | `^4.7.3` |
-| Firebase Core | `firebase_core` | `^3.8.1` |
-| Authentication | `firebase_auth` | `^5.3.4` |
-| Database | `cloud_firestore` | `^5.6.12` |
-| Push Notifications | `firebase_messaging` | `^15.2.10` |
-| Local Notifications | `flutter_local_notifications` | `^20.1.0` |
-| Geolocation | `geolocator` | `^14.0.2` |
-| Permissions | `permission_handler` | `^12.0.1` |
-| BLE | `flutter_reactive_ble` | `^5.4.1` |
-| Foreground Service | `flutter_foreground_task` | `^9.2.1` |
-| Fonts | `google_fonts` | `^8.0.2` |
-| URL Launcher | `url_launcher` | `^6.3.1` |
-| Shared Preferences | `shared_preferences` | `^2.5.3` |
-| Device Info | `device_info_plus` | `^11.2.0` |
-| SVG Support | `flutter_svg` | `^2.2.4` |
-| Country Codes | `country_code_picker` | `^3.4.1` |
+| `onSOSCreated` | Firestore write | Find helpers, build queue, notify first candidate |
+| `onSOSResponse` | Firestore write | Handle ACCEPT (transaction) / DECLINE (advance queue) |
+| `onSOSStatusChanged` | Firestore update | Archive to history, reset user availability |
+| `advanceToNext` | Cloud Task (60 s) | Auto-timeout if helper doesn't respond |
+| `onGroupCreated` | Firestore write | Send chat-ready FCM to both members |
+| `onGroupMessageCreated` | Firestore write | Notify group members of new messages |
+| `checkSOSExpiry` | Cron (scheduled) | Mark stale SEARCHING/ACTIVE requests as FAILED |
+| `lockGroupChat` | Cron (scheduled) | Lock expired group chats after 6 hours |
+| `cleanupHistory` | Cron (scheduled) | Delete `sos_history` entries older than 90 days |
 
-### ☁️ Backend — Cloud Functions (`/functions`)
+### ⚙️ Hardware — XIAO ESP32-C3 BLE Wearable
 
-| Technology | Package | Version |
-|---|---|---|
-| Runtime | Node.js | `20` |
-| Language | TypeScript | `^5.7.3` |
-| Firebase Admin | `firebase-admin` | `^13.6.0` |
-| Cloud Functions | `firebase-functions` | `^7.0.0` |
-| Geo Queries | `geofire-common` | `^6.0.0` |
-| Linting | ESLint + TypeScript ESLint | `^9.39.2` |
+- **Microcontroller:** Seeed Studio XIAO ESP32-C3
+- **Power:** 3.3 V LiPo battery
+- **Trigger:** Tactile push button on GPIO 19 (internal pull-up)
+- **Communication:** BLE GATT Server — notifies characteristic `"1"` on press
+- **Form factor:** Embedded inside a sport-watch casing
 
 ---
 
-## Project Structure
+## 🏗️ Architecture Overview
 
 ```
-ss/                                     # Monorepo root
-├── sos/                                # Flutter application
-│   ├── lib/
-│   │   ├── main.dart                   # App entry point (GuardianApp)
-│   │   ├── firebase_options.dart       # Firebase platform config
-│   │   ├── bindings/
-│   │   │   └── initial_binding.dart    # GetX dependency injection
-│   │   ├── routes/
-│   │   │   ├── app_routes.dart         # Named route constants
-│   │   │   └── app_pages.dart          # Route-to-page mappings
-│   │   ├── core/
-│   │   │   ├── services/               # Background & utility services
-│   │   │   │   ├── app_state_service.dart
-│   │   │   │   ├── auth_uid_cache.dart
-│   │   │   │   ├── ble_connection_service.dart
-│   │   │   │   ├── direct_chat_service.dart
-│   │   │   │   ├── fcm_service.dart
-│   │   │   │   ├── fcm_token_service.dart
-│   │   │   │   ├── location_service.dart
-│   │   │   │   ├── safety_foreground_service.dart
-│   │   │   │   ├── sos_action_handler.dart
-│   │   │   │   ├── sos_alert_check.dart
-│   │   │   │   ├── sos_chat_service.dart
-│   │   │   │   ├── sos_hardware_trigger.dart
-│   │   │   │   ├── sos_incoming_watcher.dart
-│   │   │   │   ├── sos_local_notifications.dart
-│   │   │   │   └── sos_service.dart
-│   │   │   ├── theme/                  # App theme tokens & dark theme
-│   │   │   ├── ble/                    # BLE scanning & pairing logic
-│   │   │   └── widgets/                # Shared/reusable widgets
-│   │   └── features/
-│   │       ├── auth/                   # Login, OTP, Sign-up screens
-│   │       ├── dashboard/              # Home screen & SOS trigger
-│   │       ├── sos/
-│   │       │   ├── sender/             # SOS sender flow (panic mode)
-│   │       │   ├── incoming/           # Incoming SOS alert handling
-│   │       │   └── helper/             # Helper response flow
-│   │       ├── alerts/                 # SOS history & alert details
-│   │       ├── chat/                   # Emergency & direct chat rooms
-│   │       ├── profile/                # User profile & edit screen
-│   │       └── settings/               # App settings & preferences
-│   ├── android/                        # Android platform files
-│   ├── ios/                            # iOS platform files
-│   ├── firestore.rules                 # Firestore security rules
-│   ├── firebase.json                   # Firebase project config
-│   ├── pubspec.yaml                    # Flutter dependencies
-│   └── pubspec.lock
-│
-└── functions/                          # Firebase Cloud Functions (TypeScript)
-    ├── src/
-    │   ├── index.ts                    # Function exports entry point
-    │   ├── triggers/                   # Firestore event triggers
-    │   │   ├── onSOSCreated.ts         # Fired when new SOS is created
-    │   │   ├── onSOSResponse.ts        # Handles ACCEPT / DECLINE / TIMEOUT
-    │   │   ├── onSOSStatusChanged.ts   # SOS lifecycle state changes
-    │   │   ├── onGroupCreated.ts       # Initializes emergency chat group
-    │   │   └── onGroupMessageCreated.ts# Chat message events & push notify
-    │   ├── scheduled/                  # Cron-triggered functions
-    │   │   ├── checkSOSExpiry.ts       # Moves expired SOS batches forward
-    │   │   ├── lockGroupChat.ts        # Locks expired group chats
-    │   │   └── cleanupHistory.ts       # Cleans up old notification logs
-    │   ├── tasks/                      # Task queue handlers
-    │   ├── scripts/                    # Utility / migration scripts
-    │   └── utils/                      # Shared helper utilities
-    ├── package.json
-    ├── tsconfig.json
-    └── firebase.json
+┌────────────────────────────────────────────────────────┐
+│               Flutter App (Android)                    │
+│                                                        │
+│  Dashboard · SOS Sender · SOS Helper · Chat · Alerts  │
+│                                                        │
+│  ── Core Services (GetX Singletons) ──────────────────│
+│  LocationService  FcmService  BleConnectionService     │
+│  SosIncomingWatcher  SafetyForegroundService           │
+│  SosActionHandler    SosAlertCheck                     │
+└───────────────────────┬────────────────────────────────┘
+                        │  Firestore SDK / FCM
+┌───────────────────────▼────────────────────────────────┐
+│                Firebase Platform                       │
+│                                                        │
+│  sos_requests/{sosId} ──► onSOSCreated                 │
+│       │                      │                         │
+│       │               findNearbyHelpers                │
+│       │             (Haversine, ≤ 50 km)               │
+│       │                      │                         │
+│       │            notify candidateQueue[0]            │
+│       │            + Cloud Task (60 s timeout)         │
+│       │                      │                         │
+│  sos_responses/ ──► onSOSResponse                      │
+│       │            ACCEPT → ACTIVE + group + FCM       │
+│       │            DECLINE → advanceToNext             │
+│       │                                                │
+│  onSOSStatusChanged → write history · reset users      │
+└────────────────────────────────────────────────────────┘
+                        ▲
+         XIAO ESP32-C3 BLE Wearable
+      (GPIO 19 button → GATT notify "1")
 ```
 
 ---
 
-## Architecture
+## ⚙️ How It Works
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                     FLUTTER APP (Android/iOS)            │
-│                                                          │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-│  │  Auth    │  │Dashboard │  │  Chat    │  │Alerts  │  │
-│  │(Phone+  │  │(SOS Btn) │  │(Group & │  │(History│  │
-│  │  OTP)   │  │          │  │ Direct) │  │& Detail│  │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └───┬────┘  │
-│       │              │              │             │       │
-│  ┌────▼──────────────▼──────────────▼─────────────▼────┐ │
-│  │           GetX State Management + Services           │ │
-│  │  LocationService │ FCMService │ SosService │ BLE     │ │
-│  └────────────────────────┬─────────────────────────────┘ │
-└───────────────────────────│─────────────────────────────┘
-                            │ Read / Write
-              ┌─────────────▼──────────────┐
-              │   FIREBASE FIRESTORE DB    │
-              │  (Real-time sync, Geo)     │
-              └──────────┬─────────────────┘
-                         │ Triggers
-              ┌──────────▼──────────────────┐
-              │  FIREBASE CLOUD FUNCTIONS   │
-              │  onSOSCreated               │
-              │  onSOSResponse              │
-              │  handleBatchTimeout (cron)  │
-              │  onGroupCreated             │
-              │  lockGroupChat (cron)       │
-              └──────────┬──────────────────┘
-                         │ Push
-              ┌──────────▼──────────────────┐
-              │  FIREBASE CLOUD MESSAGING  │
-              │  (FCM — Batch Notifications)│
-              └─────────────────────────────┘
-```
+### Sender Flow
+1. User taps the SOS button **or** presses the BLE wearable button.
+2. App captures a high-accuracy GPS fix and writes `sos_requests/{sosId}` to Firestore.
+3. **`onSOSCreated`** Cloud Function fires:
+   - Filters users by `isAvailable=true`, `activeSOSId=null`, valid GPS, and FCM token.
+   - Ranks up to **10 nearest** candidates by Haversine distance (≤ 50 km).
+   - Sets `status = SEARCHING`, saves `candidateQueue`, FCM-notifies `candidateQueue[0]`.
+   - Enqueues a **60-second Cloud Task** for automatic timeout.
+4. Sender's screen shows live "Finding helpers…" status.
+
+### Helper Flow
+5. Helper receives an FCM push with **ACCEPT / DECLINE** action buttons.
+6. **ACCEPT** → Firestore transaction sets `status = ACTIVE`, creates `sos_groups/{groupId}`, FCM-notifies sender.
+7. **DECLINE or Timeout** → `performSequentialAdvance` moves `currentIndex` forward; if queue exhausted, SOS is marked `FAILED`.
+
+### Post-Acceptance
+8. A **6-hour group chat** opens between sender and helper.
+9. Helper opens an external map to navigate to the sender's live GPS pin.
+10. Either party marks the SOS **Resolved** → `status = COMPLETED`.
+11. **`onSOSStatusChanged`** archives to `sos_history` and resets both users' availability flags.
 
 ---
 
-## Firestore Database Schema
+## 📱 App Screenshots
 
-### Collections
+### Authentication
 
-| Collection | Description |
+| Login | OTP Verification |
+|:---:|:---:|
+| ![Login Screen](assets/screen_login.jpeg) | ![OTP Screen](assets/screen_otp.jpeg) |
+
+### SOS in Action
+
+| SOS Active — Sender View | Incoming SOS Alert — Helper View |
+|:---:|:---:|
+| ![SOS Active](assets/screen_sos_active.jpeg) | ![Incoming Alert](assets/screen_incoming_alert.jpeg) |
+
+### Communication & Profile
+
+| Emergency Group Chat | User Profile |
+|:---:|:---:|
+| ![Group Chat](assets/screen_chat.jpeg) | ![Profile](assets/screen_profile.jpeg) |
+
+### BLE Device Pairing
+
+| BLE Scan & Connect |
+|:---:|
+| ![BLE Scan](assets/screen_ble_scan.jpeg) |
+
+---
+
+## 🔵 Guardian Device — BLE Wearable
+
+The **Guardian Device** is a custom IoT wearable built with the XIAO ESP32-C3, disguised as a sport watch. Pressing the hidden button sends a BLE GATT notification to the paired phone, which silently triggers a full SOS alert — no unlocking or app interaction required.
+
+### Physical Hardware
+
+![Guardian Device Wearable](assets/hardware_wearable.jpeg)
+
+### Circuit Diagram
+
+![XIAO ESP32-C3 Circuit Diagram](assets/hardware_circuit_diagram.jpeg)
+
+**Wiring:**
+| Component | Connection |
 |---|---|
-| `users` | User profiles, location, FCM token, availability |
-| `sos_requests` | Active SOS events with candidate queue & status |
-| `sos_responses` | Individual helper responses (ACCEPT/DECLINE/TIMEOUT) |
-| `sos_groups` | Emergency chat groups linking sender & helper |
-| `chats` | Both SOS chat rooms and direct 1:1 chats |
-| `chats/{id}/messages` | Individual chat messages |
-| `sos_history` | Permanent audit log of all completed SOS events |
-| `notification_logs` | FCM delivery tracking per SOS |
+| LiPo Battery (+) | BAT pin |
+| LiPo Battery (−) | GND pin |
+| Push Button (one leg) | GPIO 19 |
+| Push Button (other leg) | GND |
 
-### `users/{userId}`
-```json
-{
-  "name": "Saurabh",
-  "phone": "+91XXXXXXXXXX",
-  "email": "user@email.com",
-  "fcmToken": "...",
-  "isAvailable": true,
-  "activeSOSId": null,
-  "location": {
-    "lat": 18.5204,
-    "lng": 73.8567,
-    "geoPoint": "GeoPoint",
-    "updatedAt": "Timestamp"
-  },
-  "emergencyContacts": [],
-  "createdAt": "Timestamp"
+### Arduino Firmware (`hardware_code/sos_warable.ino`)
+
+```cpp
+#include <BLE2902.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+
+#define BUTTON_PIN 19   // GPIO pin connected to push button
+#define Buzz       18   // Optional buzzer pin
+
+BLEServer         *pServer         = NULL;
+BLECharacteristic *pCharacteristic = NULL;
+bool               deviceConnected = false;
+
+// UUIDs must match the Flutter BleConnectionService constants
+#define SERVICE_UUID        "12345678-1234-1234-1234-123456789abc"
+#define CHARACTERISTIC_UUID "87654321-4321-4321-4321-cba987654321"
+
+class MyServerCallbacks : public BLEServerCallbacks {
+  void onConnect(BLEServer *pServer) {
+    deviceConnected = true;
+    Serial.println("Device connected");
+  }
+  void onDisconnect(BLEServer *pServer) {
+    deviceConnected = false;
+    Serial.println("Device disconnected");
+    BLEDevice::startAdvertising(); // restart so the phone can reconnect
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(Buzz, OUTPUT);
+
+  BLEDevice::init("ESP32C3_BLE");
+  pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
+
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  pCharacteristic = pService->createCharacteristic(
+    CHARACTERISTIC_UUID,
+    BLECharacteristic::PROPERTY_READ  |
+    BLECharacteristic::PROPERTY_WRITE |
+    BLECharacteristic::PROPERTY_NOTIFY|
+    BLECharacteristic::PROPERTY_INDICATE
+  );
+  pCharacteristic->addDescriptor(new BLE2902());
+  pService->start();
+
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setScanResponse(false);
+  pAdvertising->setMinPreferred(0x0);
+  BLEDevice::startAdvertising();
+  Serial.println("BLE server ready! Device name: ESP32C3_BLE");
+}
+
+int lastButtonState = HIGH;
+
+void loop() {
+  if (deviceConnected) {
+    int buttonState = digitalRead(BUTTON_PIN); // LOW = pressed (INPUT_PULLUP)
+
+    if (buttonState != lastButtonState) {
+      lastButtonState = buttonState;
+      if (buttonState == LOW) {   // button pressed
+        pCharacteristic->setValue("1");
+        pCharacteristic->notify();
+        Serial.println("Button pressed — Sent: 1");
+        digitalWrite(Buzz, HIGH);
+      } else {                    // button released
+        pCharacteristic->setValue("0");
+        pCharacteristic->notify();
+        Serial.println("Button released — Sent: 0");
+        digitalWrite(Buzz, LOW);
+      }
+    }
+  }
+  delay(30); // debounce
 }
 ```
 
-### `sos_requests/{sosId}`
-```json
-{
-  "senderId": "user_1",
-  "status": "SEARCHING | ACTIVE | FAILED | COMPLETED",
-  "lat": 18.5204,
-  "lng": 73.8567,
-  "candidateQueue": [],
-  "currentBatchIndex": 0,
-  "batchSize": 3,
-  "primaryHelperId": null,
-  "createdAt": "Timestamp",
-  "resolvedAt": null
-}
-```
+> **How the app detects the trigger:** `BleConnectionService` subscribes to the GATT characteristic and fires `SosHardwareTrigger.triggerFromBleHardware()` whenever it receives the byte `"1"` (`0x31`) or raw `0x01`.
 
-### `sos_groups/{groupId}`
-```json
-{
-  "sosId": "sos_123",
-  "senderId": "user_1",
-  "helperId": "user_5",
-  "members": ["user_1", "user_5"],
-  "chatEnabled": true,
-  "createdAt": "Timestamp",
-  "expiresAt": "Timestamp (+6 hrs)",
-  "lockedAt": null
-}
+---
+
+## 📁 Folder Structure
+
+```
+ss/
+├── assets/                       # App screenshots & hardware images
+├── hardware_code/
+│   └── sos_warable.ino           # Arduino firmware for XIAO ESP32-C3
+├── sos/                          # Flutter mobile application
+│   └── lib/
+│       ├── core/
+│       │   ├── ble/              # BLE foreground-task handlers
+│       │   ├── services/         # Singletons: FCM, BLE, Location, SOS*
+│       │   ├── theme/            # Dark-mode design system (AppTheme)
+│       │   └── widgets/          # Shared UI components
+│       ├── features/
+│       │   ├── auth/             # Login · Signup · OTP
+│       │   ├── dashboard/        # Home screen
+│       │   ├── sos/
+│       │   │   ├── sender/       # SOS Sender view & controller
+│       │   │   ├── helper/       # SOS Helper view & controller
+│       │   │   └── incoming/     # Incoming alert modal
+│       │   ├── chat/             # Emergency group chat
+│       │   ├── alerts/           # Alert history & detail
+│       │   ├── profile/          # User profile
+│       │   └── settings/         # Settings (BLE pairing, permissions)
+│       └── routes/               # GetX routing (AppPages, AppRoutes)
+└── functions/                    # Firebase Cloud Functions (TypeScript)
+    └── src/
+        ├── triggers/             # Firestore document triggers
+        ├── tasks/                # Cloud Task handlers (60 s timeout)
+        ├── scheduled/            # Cron jobs (expiry, cleanup)
+        └── utils/                # FCM, distance, queue helpers
 ```
 
 ---
 
-## Cloud Functions
-
-### Firestore Triggers
-
-| Function | Trigger | Description |
-|---|---|---|
-| `onSOSCreated` | `sos_requests/{sosId}` (onCreate) | Fetches nearby users, builds candidate queue, sends first batch of FCM notifications |
-| `onSOSResponse` | `sos_responses/{responseId}` (onCreate) | Handles ACCEPT (creates group, stops notifications) or DECLINE/TIMEOUT (advances batch) |
-| `onSOSStatusChanged` | `sos_requests/{sosId}` (onUpdate) | Handles overall SOS lifecycle transitions |
-| `onGroupCreated` | `sos_groups/{groupId}` (onCreate) | Sets chat expiry time (createdAt + 6 hours) |
-| `onGroupMessageCreated` | `sos_groups/{groupId}/messages` (onCreate) | Sends real-time chat push notifications |
-
-### Scheduled Functions (Cron)
-
-| Function | Schedule | Description |
-|---|---|---|
-| `checkSOSExpiry` | Every 1 min | Detects batch timeouts — advances to next batch or marks SOS as `FAILED` |
-| `lockGroupChat` | Periodic | Finds expired groups and sets `chatEnabled = false` |
-| `cleanupHistory` | Periodic | Purges stale notification logs |
-
-### Batch Matching Logic
-
-```
-SOS Created
-    └── Fetch top 10 nearest available users
-            └── Send FCM to Batch 1 (users 0-2)
-                    ├── ACCEPT → Create group, lock SOS as ACTIVE, stop all FCM
-                    ├── DECLINE / TIMEOUT (all 3)
-                    │       └── Send FCM to Batch 2 (users 3-5)
-                    │               └── ...repeat...
-                    └── No users left → SOS status = FAILED
-```
-
-**Timeout Rules:**
-- Batch response window: **15–20 seconds**
-- Group chat active duration: **6 hours**
-- Late responses after ACCEPT are silently ignored
-
----
-
-## Flutter App — Features & Screens
-
-### 🔐 Auth (`/auth`)
-- **Login** — Phone number entry with country code picker
-- **OTP Verification** — Firebase phone auth OTP screen
-- **Sign Up** — New user registration with name, email, phone
-
-### 🏠 Dashboard (`/dashboard`)
-- Central home screen with large SOS trigger button
-- Shows current user availability status
-- Navigation to all sections of the app
-
-### 🚨 SOS Flows (`/sos`)
-- **Sender** — Panic mode UI shown while system searches for helpers; allows cancel
-- **Incoming** — Full-screen incoming SOS alert with ACCEPT / DECLINE action
-- **Helper** — Active assistance screen with navigator link to sender's location
-
-### 📜 Alerts (`/alerts`, `/alert_detail`)
-- Complete history of sent and received SOS events
-- Detailed view with timestamps, locations, and resolution status
-
-### 💬 Chat (`/chat`)
-- **SOS group chat** — Time-locked emergency chat with helper
-- **Direct 1:1 chat** — Persistent chat between users
-- Real-time message sync via Firestore listeners
-
-### 👤 Profile (`/profile`, `/edit_profile`)
-- User info display and edit capability
-- Emergency contacts management
-
-### ⚙️ Settings (`/settings`)
-- App preferences
-- Notification settings
-- BLE device pairing
-- Logout
-
----
-
-## Core Services
-
-| Service | File | Description |
-|---|---|---|
-| `AppStateService` | `app_state_service.dart` | Global reactive login state |
-| `AuthUidCache` | `auth_uid_cache.dart` | Persists UID to SharedPreferences for offline access |
-| `LocationService` | `location_service.dart` | Continuous GPS tracking + Firestore geo updates |
-| `FcmService` | `fcm_service.dart` | FCM token refresh, notification routing, background handler |
-| `FcmTokenService` | `fcm_token_service.dart` | Writes FCM token to Firestore on auth |
-| `SosService` | `sos_service.dart` | Creates and manages SOS request documents |
-| `SosIncomingWatcher` | `sos_incoming_watcher.dart` | Real-time listener for incoming SOS alerts |
-| `SosAlertCheck` | `sos_alert_check.dart` | Checks for missed SOS on app resume |
-| `SosActionHandler` | `sos_action_handler.dart` | Processes ACCEPT / DECLINE actions |
-| `SosChatService` | `sos_chat_service.dart` | Manages SOS emergency chat room |
-| `DirectChatService` | `direct_chat_service.dart` | Manages 1:1 direct chat rooms |
-| `SosLocalNotifications` | `sos_local_notifications.dart` | Android/iOS local notification display |
-| `SafetyForegroundService` | `safety_foreground_service.dart` | Android foreground service keeps app alive |
-| `SosHardwareTrigger` | `sos_hardware_trigger.dart` | Physical button / BLE hardware SOS trigger |
-| `BleConnectionService` | `ble_connection_service.dart` | BLE device scanning, pairing, and command relay |
-
----
-
-## App Navigation
-
-```
-/login
-  └── /otp
-        └── /signup (new users)
-              └── /dashboard ◄──────────────────────────────────┐
-                    ├── /sos_sender (SOS triggered by user)      │
-                    ├── /alert_incoming (SOS received)           │
-                    ├── /alerts                                  │
-                    │     └── /alert_detail                      │
-                    ├── /chat (group or direct)                  │
-                    ├── /profile                                 │
-                    │     └── /edit_profile                      │
-                    └── /settings ───────────────────────────────┘
-```
-
----
-
-## Getting Started
+## 🚀 Installation & Setup
 
 ### Prerequisites
 
-- **Flutter SDK** ≥ 3.9.2
-- **Dart SDK** ≥ 3.x
-- **Node.js** 20.x
-- **Firebase CLI** (`npm install -g firebase-tools`)
-- A Firebase project with the following services enabled:
-  - Authentication (Phone provider)
-  - Firestore Database
-  - Cloud Functions
-  - Cloud Messaging (FCM)
+- Flutter SDK ≥ 3.x
+- Node.js ≥ 18 & Firebase CLI (`npm i -g firebase-tools`)
+- A Firebase project with **Firestore**, **Auth (Phone)**, **FCM**, and **Cloud Tasks** enabled
+- Physical Android device (API 21+) — location & BLE require real hardware
+- Arduino IDE with ESP32 board support (for flashing the wearable)
 
----
-
-### Firebase Setup
-
-1. Go to [Firebase Console](https://console.firebase.google.com/) and create a project.
-2. Enable **Phone Authentication** under Authentication → Sign-in method.
-3. Create a **Firestore Database** in production mode.
-4. Enable **Cloud Functions** (Blaze plan required).
-5. Download `google-services.json` for Android and place it at:
-   ```
-   sos/android/app/google-services.json
-   ```
-6. Download `GoogleService-Info.plist` for iOS and place it at:
-   ```
-   sos/ios/Runner/GoogleService-Info.plist
-   ```
-7. Run the FlutterFire CLI to regenerate `firebase_options.dart`:
-   ```bash
-   dart pub global activate flutterfire_cli
-   flutterfire configure
-   ```
-
----
-
-### Backend (Cloud Functions)
+### 1 · Clone
 
 ```bash
-# Navigate to the functions directory
-cd functions
-
-# Install dependencies
-npm install
-
-# Login to Firebase
-firebase login
-
-# Select your Firebase project
-firebase use --add
-
-# Build TypeScript
-npm run build
-
-# Deploy functions to Firebase
-npm run deploy
-
-# Or emulate locally
-npm run serve
+git clone https://github.com/<your-username>/sahaya-net.git
+cd sahaya-net
 ```
 
----
-
-### Flutter App
+### 2 · Configure Firebase
 
 ```bash
-# Navigate to the Flutter project
+dart pub global activate flutterfire_cli
 cd sos
-
-# Get all Flutter dependencies
-flutter pub get
-
-# Run on a connected device
-flutter run
-
-# Build for Android release
-flutter build apk --release
-
-# Build for iOS release
-flutter build ios --release
+flutterfire configure       # connects to your Firebase project
 ```
 
----
+### 3 · Install Flutter dependencies
 
-## Environment & Configuration
+```bash
+# inside /sos
+flutter pub get
+```
 
-### `sos/firebase_options.dart`
-Auto-generated by FlutterFire CLI. Contains API keys and project identifiers for each platform (Android, iOS, Web, macOS). **Do not commit raw secret keys.**
+### 4 · Deploy Cloud Functions
 
-### `sos/firebase.json`
-Firebase project hosting, Firestore, and function configuration.
+```bash
+cd ../functions
+npm install
+firebase deploy --only functions
+```
 
-### `functions/.firebaserc`
-Links the local project to the Firebase project ID.
+### 5 · Flash the Wearable
 
-### `functions/tsconfig.json`
-TypeScript compiler config for Cloud Functions.
-
----
-
-## Security Rules
-
-Firestore security rules are located at `sos/firestore.rules`.
-
-**Current rules cover:**
-- `chats/{chatId}` — read/write restricted to participants only
-- SOS chat creation requires the user to be the SOS sender
-- New messages blocked in resolved/locked chats (`status != active`)
-- Delete operations on messages are permanently disabled
-
-> ⚠️ **Important:** Extend the rules to cover `users`, `sos_requests`, `sos_responses`, and other collections before going to production.
+Open `hardware_code/sos_warable.ino` in Arduino IDE, select **XIAO ESP32-C3**, and upload. Pair the device from the app's Settings → Guardian Device screen.
 
 ---
 
-## Contributing
+## ▶️ Running Locally
 
-1. Fork this repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m 'Add your feature'`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
+```bash
+# from the /sos directory
+flutter run
+```
 
-### Code Style
-- Flutter: Follow the [Dart style guide](https://dart.dev/guides/language/effective-dart/style). Run `flutter analyze` before committing.
-- Functions: Run `npm run lint` before deploying.
+> **Note:** The app enforces portrait orientation and runs exclusively in dark mode. BLE pairing and GPS require a physical Android device.
 
 ---
 
-## License
+## 🔮 Future Improvements
 
-This project is private and not licensed for public distribution.
+- [ ] **iOS support** — BLE & foreground service for iOS
+- [ ] **Fake-call camouflage** — disguised UI to trigger SOS discreetly
+- [ ] **Trusted contacts** — SMS fallback to pre-configured close contacts
+- [ ] **Offline SOS** — GSM/SMS mode when internet is unavailable
+- [ ] **Admin dashboard** — real-time web portal for monitoring active SOS events
+- [ ] **In-app map** — live sender location on Google Maps / Mapbox
+- [ ] **Multi-language support** — regional Indian language localisation
+- [ ] **Helper rating system** — post-resolution feedback to improve reliability scores
+
+---
+
+## 🧠 Challenges & Key Decisions
+
+| Challenge | Solution |
+|---|---|
+| Double-ACCEPT race condition | Firestore transaction guards on `status == SEARCHING` and `notificationStatus == NOTIFIED` |
+| Timeout vs Decline collision | `currentIndex` stale-guard in `performSequentialAdvance` ensures only one writer advances the queue |
+| BLE persistence after swipe-away | Device ID saved in `SharedPreferences`; foreground service auto-reconnects on boot |
+| Location write cost vs accuracy | Rate-limited to ≥ 30 s elapsed **and** ≥ 15 m moved before each Firestore write |
+| Background FCM when app is killed | `firebaseMessagingBackgroundHandler` isolate + `flutter_local_notifications` for actionable alerts |
 
 ---
 
 <div align="center">
-  <strong>Built with ❤️ for women's safety</strong><br/>
-  <em>SAHAYA-NET — Guardian SOS Platform</em>
+  <sub>Built with ❤️ as a Final Year Project &nbsp;·&nbsp; Sahaya-Net © 2026</sub>
 </div>
