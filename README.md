@@ -155,29 +155,38 @@ The system uses **geospatial querying (Haversine), FCM push notifications, and a
 
 ## 📱 App Screenshots
 
-### Authentication
+<div align="center">
 
-| Login | OTP Verification |
-|:---:|:---:|
-| ![Login Screen](assets/screen_login.jpeg) | ![OTP Screen](assets/screen_otp.jpeg) |
+<table>
+  <tr>
+    <td align="center"><b>Login</b></td>
+    <td align="center"><b>OTP Verification</b></td>
+    <td align="center"><b>SOS Active</b></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screen_login.jpeg" width="190" alt="Login Screen"></td>
+    <td><img src="assets/screen_otp.jpeg" width="190" alt="OTP Verification"></td>
+    <td><img src="assets/screen_sos_active.jpeg" width="190" alt="SOS Active"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Incoming Alert</b></td>
+    <td align="center"><b>Group Chat</b></td>
+    <td align="center"><b>User Profile</b></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screen_incoming_alert.jpeg" width="190" alt="Incoming SOS Alert"></td>
+    <td><img src="assets/screen_chat.jpeg" width="190" alt="Emergency Group Chat"></td>
+    <td><img src="assets/screen_profile.jpeg" width="190" alt="User Profile"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><b>BLE Device Pairing</b></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><img src="assets/screen_ble_scan.jpeg" width="190" alt="BLE Scan"></td>
+  </tr>
+</table>
 
-### SOS in Action
-
-| SOS Active — Sender View | Incoming SOS Alert — Helper View |
-|:---:|:---:|
-| ![SOS Active](assets/screen_sos_active.jpeg) | ![Incoming Alert](assets/screen_incoming_alert.jpeg) |
-
-### Communication & Profile
-
-| Emergency Group Chat | User Profile |
-|:---:|:---:|
-| ![Group Chat](assets/screen_chat.jpeg) | ![Profile](assets/screen_profile.jpeg) |
-
-### BLE Device Pairing
-
-| BLE Scan & Connect |
-|:---:|
-| <img src="assets/screen_ble_scan.jpeg" width="240" alt="BLE Scan"> |
+</div>
 
 ---
 
@@ -185,13 +194,20 @@ The system uses **geospatial querying (Haversine), FCM push notifications, and a
 
 The **Guardian Device** is a custom IoT wearable built with the XIAO ESP32-C3, disguised as a sport watch. Pressing the hidden button sends a BLE GATT notification to the paired phone, which silently triggers a full SOS alert — no unlocking or app interaction required.
 
-### Physical Hardware
+<div align="center">
 
-![Guardian Device Wearable](assets/hardware_wearable.jpeg)
+<table>
+  <tr>
+    <td align="center"><b>Physical Hardware</b></td>
+    <td align="center"><b>Circuit Diagram (XIAO ESP32-C3)</b></td>
+  </tr>
+  <tr>
+    <td><img src="assets/hardware_wearable.jpeg" width="320" alt="Guardian Device Wearable"></td>
+    <td><img src="assets/hardware_circuit_diagram.jpeg" width="320" alt="XIAO ESP32-C3 Circuit Diagram"></td>
+  </tr>
+</table>
 
-### Circuit Diagram
-
-![XIAO ESP32-C3 Circuit Diagram](assets/hardware_circuit_diagram.jpeg)
+</div>
 
 **Wiring:**
 | Component | Connection |
